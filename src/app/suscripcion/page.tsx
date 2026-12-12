@@ -1,0 +1,120 @@
+import { redirect } from "next/navigation";
+import { config } from "@/lib/config";
+import { RpcError } from "@/lib/db/types";
+import { requestDb, serviceDb } from "@/lib/server/session";
+import { deliverWebhook, demoSimulator, isDemoPayments, paymentProvider, webhookSecret } from "@/lib/server/payments";
+import { BillingSummaryView, type BillingSummary } from "./summary";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Membresía" };
+
+async function startCheckout() {
+  "use server";
+  const { db, user } = await requestDb();
+  if (!user) redirect("/ingresar?next=/suscripcion");
+  let begin: { subscription_id: string; checkout_url: string | null; plan: { name: string; price_amount: number; currency: string; interval_months: number } };
+  try {
+    begin = await db.rpc("billing_begin_checkout", { p_plan_code: "competidor", p_provider: "mercadopago" });
+  } catch (e) {
+    redirect(`/suscripcion?error=${e instanceof RpcError ? encodeURIComponent(e.code) : "checkout"}`);
+  }
+  if (begin.checkout_url) redirect(begin.checkout_url);
+  const provider = paymentProvider();
+  const created = await provider.createSubscription({
+    subscriptionId: begin.subscription_id,
+    reason: begin.plan.name,
+    amount: Number(begin.plan.price_amount),
+    currency: begin.plan.currency,
+    intervalMonths: begin.plan.interval_months,
+    // En modo prueba de Mercado Pago el pagador debe ser una cuenta de prueba.
+    payerEmail: isDemoPayments() ? "comprador@demo.ronda.test" : config.payments.mpTestPayerEmail,
+    backUrl: `${config.siteUrl}/suscripcion/retorno`,
+  });
+  await serviceDb().rpc("billing_attach_provider_subscription", {
+    p_subscription_id: begin.subscription_id,
+    p_provider_subscription_id: created.providerSubscriptionId,
+    p_checkout_url: created.checkoutUrl,
+  });
+  redirect(created.checkoutUrl);
+}
+
+async function cancelRenewal() {
+  "use server";
+  const { db, user } = await requestDb();
+  if (!user) redirect("/ingresar?next=/suscripcion");
+  let req: { provider_subscription_id: string | null };
+  try {
+    req = await db.rpc("billing_request_cancel");
+  } catch (e) {
+    redirect(`/suscripcion?error=${e instanceof RpcError ? encodeURIComponent(e.code) : "cancelar"}`);
+  }
+  if (req.provider_subscription_id) await paymentProvider().cancelSubscription(req.provider_subscription_id);
+  // En la demo, el simulador entrega ya la notificación que Mercado Pago enviaría al webhook.
+  if (isDemoPayments()) await demoSimulator().deliverPending(deliverWebhook, webhookSecret());
+  redirect("/suscripcion?cancelacion=solicitada");
+}
+
+const ERRORS: Record<string, string> = {
+  ya_suscripto: "Ya tenés una membresía activa.",
+  plan_no_disponible: "No hay un plan disponible en este momento.",
+  sin_suscripcion_activa: "No tenés una membresía activa para cancelar.",
+};
+
+export default async function Suscripcion({ searchParams }: { searchParams: Promise<{ error?: string; cancelacion?: string }> }) {
+  const { error, cancelacion } = await searchParams;
+  const { db, user } = await requestDb();
+  if (!user) redirect("/ingresar?next=/suscripcion");
+  const summary = await db.rpc<BillingSummary>("my_billing_summary");
+  const sub = summary.subscription;
+  const canCheckout = !sub || sub.status === "pendiente" || sub.status === "finalizada" || (sub.status === "cancelacion_programada" && !summary.coverage_until);
+  const canCancel = sub && (sub.status === "autorizada" || sub.status === "pausada");
+
+  return (
+    <>
+      <h1>RONDA Competidor</h1>
+      {isDemoPayments() && (
+        <div className="notice warn">
+          <strong>Pagos simulados.</strong> En la demo no se cobra nada: un simulador imita a Mercado Pago y manda
+          notificaciones firmadas al mismo webhook que usará la integración real.
+        </div>
+      )}
+      {error && <div className="notice error" role="alert">{ERRORS[error] ?? "No pudimos completar la operación. Probá de nuevo."}</div>}
+      {cancelacion && (
+        <div className="notice ok" role="status">
+          Pediste cancelar la renovación. Conservás los beneficios hasta el fin del período pagado. El estado se actualiza cuando
+          el proveedor lo confirma.
+        </div>
+      )}
+
+      <BillingSummaryView summary={summary} />
+
+      <section className="card">
+        <h2>Qué incluye</h2>
+        <ul className="muted">
+          <li>Inscripción a campeonatos elegibles según nivel, cupo y condiciones publicadas.</li>
+          {summary.plan && (
+            <li>
+              Hasta {summary.plan.max_active_tournaments} torneos simultáneos y {summary.plan.max_registrations_per_period} inscripciones por período.
+            </li>
+          )}
+          <li>No da puntos, votos, rivales más fáciles ni decisiones favorables.</li>
+          <li>No garantiza plaza en un torneo completo.</li>
+        </ul>
+        <div className="row">
+          {canCheckout && summary.plan && (
+            <form action={startCheckout}>
+              <button className="btn" type="submit">
+                {sub?.status === "pendiente" ? "Continuar al pago" : "Suscribirme"}
+              </button>
+            </form>
+          )}
+          {canCancel && (
+            <form action={cancelRenewal}>
+              <button className="btn danger" type="submit">Cancelar renovación</button>
+            </form>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
