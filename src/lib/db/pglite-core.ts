@@ -77,6 +77,8 @@ export function pgliteDb(db: PGlite, actor: Actor): Db {
 
 function normalizeParam(v: unknown): unknown {
   if (v instanceof Date) return v.toISOString();
+  // Listas de texto/números → arreglo de Postgres; objetos → jsonb.
+  if (Array.isArray(v) && v.every((x) => typeof x !== "object" || x === null)) return v;
   if (v !== null && typeof v === "object") return JSON.stringify(v);
   return v;
 }
