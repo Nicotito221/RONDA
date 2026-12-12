@@ -161,9 +161,12 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
               <strong>{formatInZone(v.scheduled_start_at, viewerTz)}</strong>{" "}
               <span className="muted">({zoneLabel(v.scheduled_start_at, viewerTz)}, {viewerTz.replace(/_/g, " ")})</span>
             </p>
-            <p className="small muted" style={{ margin: 0 }}>
-              Zona de referencia: {v.reference_time_zone.replace(/_/g, " ")} · <LocalTime iso={v.scheduled_start_at} />
-            </p>
+            {v.reference_time_zone !== viewerTz && (
+              <p className="small muted" style={{ margin: 0 }}>
+                Acordada en {v.reference_time_zone.replace(/_/g, " ")}: {formatInZone(v.scheduled_start_at, v.reference_time_zone)}
+              </p>
+            )}
+            <LocalTime iso={v.scheduled_start_at} shownZone={viewerTz} />
             {!terminal && new Date(v.scheduled_start_at).getTime() > Date.now() && (
               <Countdown targetIso={v.scheduled_start_at} serverNowIso={v.server_now} />
             )}
@@ -229,7 +232,8 @@ function ParticipantPanel({ v, myTz }: { v: EventView; myTz: string }) {
   const rival = v.participants.find((p) => !p.is_me);
   const mine = v.participants.find((p) => p.is_me);
   const pp = v.pending_proposal;
-  const defaultStart = toWallTime(new Date(Date.now() + 24 * 3600_000 - ((Date.now() + 24 * 3600_000) % 1_800_000)), myTz);
+  const tomorrow = Date.now() + 24 * 3600_000;
+  const defaultStart = toWallTime(v.scheduled_start_at ? new Date(v.scheduled_start_at) : new Date(tomorrow - (tomorrow % 1_800_000)), myTz);
   const zones = COMMON_TIME_ZONES.includes(myTz) ? COMMON_TIME_ZONES : [myTz, ...COMMON_TIME_ZONES];
   const choiceText = (c: string | null | undefined) => (c === "ahora" ? "Batallar ahora" : c === "programar" ? "Programar" : "Todavía no eligió");
 

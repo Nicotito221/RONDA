@@ -36,12 +36,14 @@ export function Countdown({ targetIso, serverNowIso }: { targetIso: string; serv
 }
 
 /** Hora en la zona del dispositivo de quien mira (se calcula en el navegador). */
-export function LocalTime({ iso }: { iso: string }) {
+/** Muestra la hora en el reloj del dispositivo solo si difiere de la que ya se muestra. */
+export function LocalTime({ iso, shownZone }: { iso: string; shownZone: string }) {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const f = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
-    setText(`${f} (tu hora: ${tz.replace(/_/g, " ")})`);
-  }, [iso]);
-  return <span>{text ?? "…"}</span>;
+    const opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+    const local = new Intl.DateTimeFormat("es-AR", opts).format(new Date(iso));
+    const shown = new Intl.DateTimeFormat("es-AR", { ...opts, timeZone: shownZone }).format(new Date(iso));
+    setText(local === shown ? null : `En el reloj de este dispositivo: ${local}`);
+  }, [iso, shownZone]);
+  return text ? <p className="small muted" style={{ margin: 0 }}>{text}</p> : null;
 }

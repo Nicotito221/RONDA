@@ -1,7 +1,7 @@
 # RONDA
 
 Plataforma de batallas de freestyle: rivales de tu nivel, público real y campeonatos con membresía.
-Este repositorio contiene la **etapa 1** (base y pruebas críticas) como **demo local**.
+Este repositorio contiene las **etapas 1 y 2** (base, cuentas, agenda y campeonatos) como **demo local**.
 
 > Todo el contenido de la demo es de prueba: cuentas `*.demo.ronda.test`, importe simbólico marcado
 > como «importe de prueba» y pagos simulados. Nada se cobra ni se envía a terceros.
@@ -79,3 +79,4 @@ Copiá `.env.example` a `.env.local` y completá las variables. Cada pieza se ca
 - [Pagos, suscripción y derechos](docs/pagos.md)
 - [Audio y video: diseño y protocolo de prueba real](docs/medios.md)
 - [Reporte de la etapa 1: implementado, verificado y pendiente](docs/reporte-etapa-1.md)
+- [Reporte de la etapa 2: perfil, rivales, /b/<id>, agenda y campeonatos](docs/reporte-etapa-2.md)
