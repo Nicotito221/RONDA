@@ -49,6 +49,10 @@ export default async function Cuenta() {
           Tu nivel, puntos y roles los define el servidor: no se pueden editar desde la app.
         </p>
       </section>
+      <div className="row" style={{ marginBottom: "1rem" }}>
+        <Link className="btn secondary" href="/bienvenida?next=/cuenta">Editar perfil</Link>
+        {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/campeonatos">Administrar campeonatos</Link>}
+      </div>
       <section className="card">
         <h2>Membresía</h2>
         <Link className="btn secondary" href="/suscripcion">Ver estado de RONDA Competidor</Link>

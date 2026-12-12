@@ -56,6 +56,7 @@ const ERROR_TEXT: Record<string, string> = {
   sala_cerrada: "La sala está cerrada.",
   no_encontrada: "La sala no existe.",
   demasiados_pedidos: "Demasiados intentos. Esperá un minuto.",
+  sala_no_abierta: "La sala todavía no está abierta.",
 };
 
 export function MediaRoom({ publicId, isCompetitor }: { publicId: string; isCompetitor: boolean }) {
