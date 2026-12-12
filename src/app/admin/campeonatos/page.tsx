@@ -79,7 +79,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <li key={t.slug}>
               <div className="artist">
                 <div>
-                  <Link href={`/campeonatos/${t.slug}`}><strong>{t.name}</strong></Link>
+                  <Link href={`/admin/campeonatos/${t.slug}`}><strong>{t.name}</strong></Link>
                   <div className="small muted">
                     {t.seats_taken}/{t.size} (mín. {t.min_participants}) · espera {t.waitlist_count} · empieza {formatInZone(t.starts_at, me.time_zone, { weekday: undefined })}
                   </div>

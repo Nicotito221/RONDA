@@ -4,6 +4,8 @@ import { requestDb } from "@/lib/server/session";
 import { errorCode, errorMessage } from "@/lib/errors";
 import { formatInZone, zoneLabel } from "@/lib/time";
 import { T_STATUS, type TournamentCard } from "@/lib/tournament-ui";
+import { roundName, type BracketView } from "@/lib/bracket-ui";
+import { Bracket } from "@/components/tournament/Bracket";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +73,9 @@ export default async function Detalle({ params, searchParams }: { params: Promis
   const { db, user } = await requestDb();
   const t = await db.rpc<Detail | null>("tournament_detail", { p_slug: slug });
   if (!t) notFound();
+  const br = await db.rpc<BracketView | null>("tournament_bracket", { p_slug: slug });
+  const totalRounds = br ? Math.max(1, ...br.matches.map((m) => m.round)) : 1;
+  const myNext = br?.matches.find((m) => m.mine && !m.winner && m.battle);
   const me = user ? await db.rpc<{ time_zone: string; level: number } | null>("my_profile") : null;
   const tz = me?.time_zone ?? t.time_zone;
   const st = T_STATUS[t.status] ?? { text: t.status, tone: "" };
@@ -98,7 +103,7 @@ export default async function Detalle({ params, searchParams }: { params: Promis
         return (
           <>
             <p className="muted">Para inscribirte necesitás la membresía RONDA Competidor con cobertura paga hasta el inicio ({formatInZone(t.starts_at, tz)}).</p>
-            <Link className="btn block" href="/suscripcion">Ver membresía</Link>
+            <Link className="btn block" href={`/suscripcion?para=${t.slug}`}>Activar membresía e inscribirme</Link>
           </>
         );
       default:
@@ -119,7 +124,48 @@ export default async function Detalle({ params, searchParams }: { params: Promis
       {err && <div className="notice error" role="alert">{err}</div>}
       {sp.ok && OK[sp.ok] && <div className="notice ok" role="status">{OK[sp.ok]}</div>}
 
-      <section className="card accent">
+      {br?.champion && (
+        <section className="card accent champion">
+          <span className="eyebrow">Campeón</span>
+          <span className="name">{br.champion}</span>
+        </section>
+      )}
+
+      {myNext && myNext.battle && (
+        <section className="card accent stack">
+          <p className="eyebrow" style={{ margin: 0 }}>Tu próximo cruce · {roundName(myNext.round, totalRounds)}</p>
+          <h2 style={{ margin: 0 }}>{myNext.a?.alias} vs {myNext.b?.alias}</h2>
+          <p className="small muted" style={{ margin: 0 }}>
+            Tu rival sale de la llave, no de la búsqueda aleatoria.
+            {myNext.window_opens_at && myNext.window_closes_at && <> Ventana de la ronda: {formatInZone(myNext.window_opens_at, tz)} a {formatInZone(myNext.window_closes_at, tz, { weekday: undefined, day: undefined, month: undefined })}.</>}
+          </p>
+          <Link className="btn block" href={`/b/${myNext.battle.public_id}`}>Ir al cruce</Link>
+        </section>
+      )}
+
+      {br?.draw && (
+        <section className="card stack" aria-labelledby="llave">
+          <h2 id="llave" style={{ margin: 0 }}>Llave</h2>
+          <Bracket matches={br.matches} />
+          <details>
+            <summary className="small">Sorteo publicado</summary>
+            <p className="small">
+              Semilla <code>{br.draw.seed}</code> · {formatInZone(br.draw.drawn_at, tz)}. Método: {br.draw.method}.
+              Cualquiera puede reproducir el orden con la semilla y la lista de inscriptos.
+            </p>
+          </details>
+          <details>
+            <summary className="small">Registro de la llave</summary>
+            <ul className="small list-plain">
+              {br.audit.map((a, i) => (
+                <li key={i}>{formatInZone(a.at, tz, { weekday: undefined })} · {a.detail ?? a.action}{a.reason ? ` · Motivo: ${a.reason}` : ""}</li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
+
+      {!br?.draw && <section className="card accent">
         <p className="eyebrow">Cupos</p>
         <p style={{ fontSize: "1.4rem", margin: 0 }}><strong>{t.seats_taken}</strong> de {t.size} plazas ocupadas</p>
         <div className="seats" role="img" aria-label={`${t.seats_taken} de ${t.size}`}><span style={{ width: `${Math.min(100, (t.seats_taken / t.size) * 100)}%` }} /></div>
@@ -134,7 +180,7 @@ export default async function Detalle({ params, searchParams }: { params: Promis
             <button className="btn danger" type="submit">Retirarme</button>
           </form>
         )}
-      </section>
+      </section>}
 
       <section className="card">
         <h2>Fechas</h2>
@@ -155,12 +201,26 @@ export default async function Detalle({ params, searchParams }: { params: Promis
         <h2>Formato y reglas</h2>
         {t.description && <p>{t.description}</p>}
         <ul>
-          <li>{t.battle_format.rounds} rondas de {t.battle_format.seconds_per_turn} s por competidor.</li>
+          <li>{t.battle_format.rounds} {t.battle_format.rounds === 1 ? "ronda" : "rondas"} de {t.battle_format.seconds_per_turn} s por competidor.</li>
           <li>{t.judges_required} jurados asignados con rúbrica publicada.</li>
           <li>Siembra: {t.seeding_method}.</li>
           <li>Desempate: {t.tiebreak}</li>
           <li>Ausencias: {t.absence_policy}</li>
         </ul>
+        {br && (
+          <>
+            <h3>Rúbrica de jurado{br.rubric_frozen_at ? " (congelada para este campeonato)" : ""}</h3>
+            <table className="rubric-table small">
+              <thead><tr><th scope="col">Criterio</th><th scope="col">Peso</th></tr></thead>
+              <tbody>{br.rubric.criteria.map((c) => <tr key={c.key}><td>{c.name}</td><td>{c.weight} %</td></tr>)}</tbody>
+            </table>
+            <p className="small muted">
+              Escala {br.rubric.scale[0]} a {br.rubric.scale[1]}. Cada jurado elige un ganador por puntaje ponderado; si empata, decide
+              {" "}{br.rubric.criteria.find((c) => c.key === br.rubric.tiebreak_criterion)?.name.toLowerCase()}. Gana quien tenga la mayoría de los {br.judges_required} jurados.
+              El voto del público otorga una distinción aparte y no decide el cruce.
+            </p>
+          </>
+        )}
         <details>
           <summary>Reglamento (versión {t.rules_version})</summary>
           <p style={{ whiteSpace: "pre-line" }} className="small">{t.rules_text}</p>

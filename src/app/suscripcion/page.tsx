@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { config } from "@/lib/config";
 import { RpcError } from "@/lib/db/types";
@@ -8,10 +9,15 @@ import { BillingSummaryView, type BillingSummary } from "./summary";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Membresía" };
 
-async function startCheckout() {
+async function startCheckout(formData: FormData) {
   "use server";
   const { db, user } = await requestDb();
   if (!user) redirect("/ingresar?next=/suscripcion");
+  // Solo navegación: recuerda a qué campeonato volver después del pago. No otorga nada.
+  const para = String(formData.get("para") ?? "");
+  if (/^[a-z0-9-]{3,60}$/.test(para)) {
+    (await cookies()).set("ronda_para", para, { httpOnly: true, sameSite: "lax", maxAge: 3600, path: "/" });
+  }
   let begin: { subscription_id: string; checkout_url: string | null; plan: { name: string; price_amount: number; currency: string; interval_months: number } };
   try {
     begin = await db.rpc("billing_begin_checkout", { p_plan_code: "competidor", p_provider: "mercadopago" });
@@ -60,8 +66,8 @@ const ERRORS: Record<string, string> = {
   sin_suscripcion_activa: "No tenés una membresía activa para cancelar.",
 };
 
-export default async function Suscripcion({ searchParams }: { searchParams: Promise<{ error?: string; cancelacion?: string }> }) {
-  const { error, cancelacion } = await searchParams;
+export default async function Suscripcion({ searchParams }: { searchParams: Promise<{ error?: string; cancelacion?: string; para?: string }> }) {
+  const { error, cancelacion, para } = await searchParams;
   const { db, user } = await requestDb();
   if (!user) redirect("/ingresar?next=/suscripcion");
   const summary = await db.rpc<BillingSummary>("my_billing_summary");
@@ -86,6 +92,12 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
         </div>
       )}
 
+      {para && (
+        <div className="notice" role="status">
+          Después del pago volvés al campeonato para confirmar tu inscripción. La plaza se confirma recién al inscribirte, si
+          queda cupo.
+        </div>
+      )}
       <BillingSummaryView summary={summary} />
 
       <section className="card">
@@ -103,6 +115,7 @@ export default async function Suscripcion({ searchParams }: { searchParams: Prom
         <div className="row">
           {canCheckout && summary.plan && (
             <form action={startCheckout}>
+              {para && <input type="hidden" name="para" value={para} />}
               <button className="btn" type="submit">
                 {sub?.status === "pendiente" ? "Continuar al pago" : "Suscribirme"}
               </button>

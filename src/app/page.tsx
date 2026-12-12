@@ -25,6 +25,12 @@ interface AgendaItem {
   my_choice_needed: boolean;
   status: string;
 }
+interface NextMatch {
+  tournament: string;
+  slug: string;
+  rival: string | null;
+  battle: { public_id: string; status: string } | null;
+}
 interface TCard {
   slug: string;
   name: string;
@@ -37,10 +43,11 @@ interface TCard {
 export default async function Home() {
   const { db, user } = await requestDb();
   const profile = user ? await db.rpc<Profile | null>("my_profile") : null;
-  const [feed, open, agenda] = await Promise.all([
+  const [feed, open, agenda, next] = await Promise.all([
     db.rpc<{ live: Card[]; upcoming: Card[] }>("public_battles_feed"),
     db.rpc<TCard[]>("tournaments_catalog", { p_status: "inscripcion_abierta" }),
     profile?.onboarded ? db.rpc<AgendaItem[]>("my_agenda") : Promise.resolve([] as AgendaItem[]),
+    profile ? db.rpc<NextMatch[]>("my_next_matches") : Promise.resolve([] as NextMatch[]),
   ]);
   const tz = profile?.time_zone ?? "America/Argentina/Buenos_Aires";
   const todo = agenda.filter((a) => a.awaiting_me || a.my_choice_needed || a.status === "preparacion_inmediata").length;
@@ -70,6 +77,11 @@ export default async function Home() {
         {todo > 0 && (
           <div className="notice ok"><span className="badge-dot" aria-hidden="true" />Tenés {todo} {todo === 1 ? "batalla que necesita" : "batallas que necesitan"} tu respuesta. <Link href="/agenda">Ir a la agenda</Link></div>
         )}
+        {next.filter((n) => n.battle).map((n) => (
+          <div key={n.battle!.public_id} className="notice ok">
+            <strong>Tu próximo cruce:</strong> vs {n.rival} en {n.tournament}. <Link href={`/b/${n.battle!.public_id}`}>Ir al cruce</Link>
+          </div>
+        ))}
         <div className="hero-actions">
           {profile ? <Link className="btn" href="/buscar">Buscar rival</Link> : <Link className="btn" href="/ingresar">Ingresar</Link>}
           <Link className="btn secondary" href="/campeonatos">Ver campeonatos</Link>

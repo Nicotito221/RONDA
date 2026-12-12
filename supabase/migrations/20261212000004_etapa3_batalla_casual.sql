@@ -306,6 +306,12 @@ create function public.battle_total_seconds(p_b public.battles) returns integer 
   select ((p_b.format ->> 'rounds')::int) * 2 * ((p_b.format ->> 'seconds_per_turn')::int)
 $$;
 
+-- Visualización mínima por lado para votar: 20 s, o el 60 % de lo que dura cada lado si el formato es más corto.
+create function public.battle_min_watch(p_b public.battles) returns integer language sql immutable as $$
+  select least(public.vote_min_watch_seconds(),
+    floor(((p_b.format ->> 'rounds')::int) * ((p_b.format ->> 'seconds_per_turn')::int) * 0.6)::int)
+$$;
+
 -- Cierra una batalla sin evaluación artística (ausencia, vencimiento).
 create function public.battle_close_without_result(p_b public.battles, p_outcome text, p_detail text, p_status public.battle_status)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -493,6 +499,10 @@ begin
     raise exception 'batalla_no_encontrada' using errcode = 'P0002';
   end if;
   if public.is_battle_participant(v_b.id) then raise exception 'competidor_no_vota' using errcode = '42501'; end if;
+  -- Los jurados asignados (etapa 4) tampoco votan la distinción del público.
+  if v_b.kind = 'campeonato' and exists (select 1 from public.judge_assignments where battle_id = v_b.id and judge_id = auth.uid()) then
+    raise exception 'jurado_no_vota' using errcode = '42501';
+  end if;
   if v_b.kind not in ('casual', 'campeonato') then raise exception 'voto_no_disponible' using errcode = 'P0001'; end if;
   if v_b.status <> 'evaluacion' or now() >= v_b.vote_closes_at then raise exception 'votacion_cerrada' using errcode = 'P0001'; end if;
   if p_slot not in (1, 2) then raise exception 'opcion_invalida' using errcode = 'P0001'; end if;
@@ -500,7 +510,7 @@ begin
     raise exception 'completa_tu_perfil' using errcode = 'P0001';
   end if;
   select * into v_w from public.battle_watch where battle_id = v_b.id and user_id = auth.uid();
-  if not found or v_w.seconds_slot1 < public.vote_min_watch_seconds() or v_w.seconds_slot2 < public.vote_min_watch_seconds() then
+  if not found or v_w.seconds_slot1 < public.battle_min_watch(v_b) or v_w.seconds_slot2 < public.battle_min_watch(v_b) then
     raise exception 'visualizacion_insuficiente' using errcode = 'P0001';
   end if;
   insert into public.battle_votes (battle_id, user_id, slot) values (v_b.id, auth.uid(), p_slot);
@@ -530,7 +540,7 @@ begin
     'status', v_b.status, 'server_now', now(), 'countdown_ends_at', v_b.countdown_ends_at,
     'started_at', v_b.started_at, 'first_slot', v_b.first_slot, 'theme', case when v_b.countdown_ends_at is not null then v_b.theme end,
     'total_seconds', public.battle_total_seconds(v_b), 'turn', public.battle_turn_at(v_b, now()),
-    'vote_closes_at', v_b.vote_closes_at, 'vote_min_watch_seconds', public.vote_min_watch_seconds(),
+    'vote_closes_at', v_b.vote_closes_at, 'vote_min_watch_seconds', public.battle_min_watch(v_b),
     'readiness', coalesce((select jsonb_agg(jsonb_build_object('slot', bp.slot, 'checked_in', r.checked_in_at is not null,
         'ready', r.ready_at is not null) order by bp.slot)
       from public.battle_participants bp left join public.battle_readiness r on r.battle_id = bp.battle_id and r.user_id = bp.user_id
@@ -538,7 +548,8 @@ begin
     'my_watch', case when v_w.user_id is null then jsonb_build_array(0, 0) else jsonb_build_array(v_w.seconds_slot1, v_w.seconds_slot2) end,
     'my_vote', (select slot from public.battle_votes where battle_id = v_b.id and user_id = v_uid),
     'can_vote_account', v_uid is not null and v_my_slot is null
-      and exists (select 1 from public.profiles where id = v_uid and onboarded_at is not null),
+      and exists (select 1 from public.profiles where id = v_uid and onboarded_at is not null)
+      and not (v_b.kind = 'campeonato' and exists (select 1 from public.judge_assignments where battle_id = v_b.id and judge_id = v_uid)),
     'result', case when v_res.battle_id is null then null else jsonb_build_object(
       'outcome', v_res.outcome, 'winner_slot', v_res.winner_slot, 'official', v_res.official, 'method', v_res.method,
       'public_votes', v_res.public_votes, 'detail', v_res.detail, 'decided_at', v_res.decided_at) end
@@ -584,7 +595,7 @@ revoke execute on function
   public.vote_window_seconds(), public.vote_min_watch_seconds(), public.battle_themes(), public.match_expire(),
   public.user_in_live_battle(uuid), public.match_try_pair(uuid), public.match_status(), public.match_search_start(text, boolean),
   public.match_search_widen(), public.match_search_cancel(), public.match_confirm(boolean),
-  public.battle_turn_at(public.battles, timestamptz), public.battle_total_seconds(public.battles),
+  public.battle_turn_at(public.battles, timestamptz), public.battle_total_seconds(public.battles), public.battle_min_watch(public.battles),
   public.battle_close_without_result(public.battles, text, text, public.battle_status), public.battle_finalize_casual(public.battles),
   public.battle_tick(text), public.battle_check_in(text), public.battle_set_ready(text, boolean, jsonb),
   public.battle_watch_ping(text), public.battle_vote(text, smallint), public.battle_live_view(text), public.my_battle_history()

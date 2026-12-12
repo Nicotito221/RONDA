@@ -23,6 +23,7 @@ export interface LiveView {
 }
 
 interface Props {
+  kind?: string;
   publicId: string;
   mySlot: 1 | 2 | null;
   aliases: [string, string];
@@ -41,7 +42,7 @@ const mmss = (ms: number) => {
  * servidor y de la hora del servidor (corregida por desfase); recargar
  * recalcula lo mismo. Este componente no decide nada: solo muestra y vota.
  */
-export function ArenaClock({ publicId, mySlot, aliases, loggedIn, format, initial }: Props) {
+export function ArenaClock({ kind = "casual", publicId, mySlot, aliases, loggedIn, format, initial }: Props) {
   const router = useRouter();
   const [v, setV] = useState<LiveView>(initial);
   const [skew, setSkew] = useState(() => new Date(initial.server_now).getTime() - Date.now());
@@ -74,6 +75,15 @@ export function ArenaClock({ publicId, mySlot, aliases, loggedIn, format, initia
   }, [poll]);
 
   const serverNow = now + skew;
+  const voteClosedSeen = useRef(false);
+  const voteClosed = v.status === "evaluacion" && !!v.vote_closes_at && new Date(v.vote_closes_at).getTime() <= serverNow;
+  useEffect(() => {
+    // Al cerrar la votación, el resto de la página (estado del jurado) se vuelve a pedir al servidor.
+    if (voteClosed && !voteClosedSeen.current) {
+      voteClosedSeen.current = true;
+      router.refresh();
+    }
+  }, [voteClosed, router]);
   const name = (slot: 1 | 2) => aliases[slot - 1];
 
   async function vote(slot: 1 | 2) {
@@ -131,16 +141,19 @@ export function ArenaClock({ publicId, mySlot, aliases, loggedIn, format, initia
     const enough = v.my_watch[0] >= v.vote_min_watch_seconds && v.my_watch[1] >= v.vote_min_watch_seconds;
     return (
       <section className="arena-clock stack" aria-live="polite">
-        <span className="who">Votación del público</span>
-        <span className="small muted">Cierra en {mmss(left)}. El resultado se publica al cierre: no mostramos votos parciales.</span>
-        {mySlot !== null ? (
+        <span className="who">{kind === "campeonato" ? "Votación del público (distinción)" : "Votación del público"}</span>
+        {kind === "campeonato" && <span className="small muted">Los jurados están evaluando. Su decisión define el cruce; el público entrega una distinción aparte.</span>}
+        {left > 0
+          ? <span className="small muted">Cierra en {mmss(left)}. El resultado se publica al cierre: no mostramos votos parciales.</span>
+          : <span className="small muted">Votación cerrada. {kind === "campeonato" ? "Resultado pendiente hasta que estén todas las evaluaciones de jurado." : "Publicando el resultado…"}</span>}
+        {left <= 0 ? null : mySlot !== null ? (
           <p style={{ margin: 0 }}>Los competidores no votan. Esperá el resultado.</p>
         ) : !loggedIn ? (
           <p style={{ margin: 0 }}><a href={`/ingresar?next=/b/${publicId}/sala`}>Ingresá</a> para votar. Mirar es gratis.</p>
         ) : v.my_vote ? (
           <p style={{ margin: 0 }}>Votaste por <strong>{name(v.my_vote)}</strong>.</p>
         ) : !v.can_vote_account ? (
-          <p style={{ margin: 0 }}>Completá tu perfil para votar.</p>
+          <p style={{ margin: 0 }}>{kind === "campeonato" ? "Los jurados del cruce y las cuentas sin perfil completo no votan la distinción." : "Completá tu perfil para votar."}</p>
         ) : !enough ? (
           <p style={{ margin: 0 }}>No podés votar: necesitás haber mirado al menos {v.vote_min_watch_seconds} s de cada MC (llevás {v.my_watch[0]} s y {v.my_watch[1]} s).</p>
         ) : (
@@ -176,10 +189,13 @@ export function ResultBanner({ result, aliases }: { result: NonNullable<LiveView
     : "Sin resultado";
   return (
     <section className="card result-banner" aria-labelledby="resultado">
-      <span className="eyebrow" id="resultado">{result.method === "voto_del_publico" ? "Favorito del público" : "Resultado"}</span>
+      <span className="eyebrow" id="resultado">
+        {result.method === "voto_del_publico" ? "Favorito del público" : result.method === "jurado" ? "Ganador por jurado" : "Resultado"}
+      </span>
       <span className={`winner ${result.winner_slot === 1 ? "pink" : result.winner_slot === 2 ? "blue" : ""}`}>{title}</span>
-      {result.method === "voto_del_publico" && (
-        <div className="score-bars">
+      {(result.method === "voto_del_publico" || result.method === "jurado") && (
+        <div className="score-bars" aria-label={result.method === "jurado" ? "Distinción del público" : "Votos del público"}>
+          {result.method === "jurado" && <span className="small muted">Distinción del público (no decide el cruce)</span>}
           {[1, 2].map((s) => {
             const n = s === 1 ? v1 : v2;
             return (

@@ -51,6 +51,9 @@ export default async function Cuenta() {
       </section>
       <div className="row" style={{ marginBottom: "1rem" }}>
         <Link className="btn secondary" href="/bienvenida?next=/cuenta">Editar perfil</Link>
+        <Link className="btn secondary" href={`/artistas/${encodeURIComponent(p.alias)}`}>Mi perfil público</Link>
+        <Link className="btn secondary" href="/ranking">Ranking</Link>
+        {p.roles.includes("jurado") && <Link className="btn secondary" href="/jurado">Panel de jurado</Link>}
         {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/campeonatos">Administrar campeonatos</Link>}
       </div>
       <section className="card">

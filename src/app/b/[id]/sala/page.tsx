@@ -27,10 +27,10 @@ export default async function Sala({ params }: { params: Promise<{ id: string }>
       ) : (
         <>
           {live && (
-            <ArenaClock publicId={v.public_id} mySlot={(v.my_slot as 1 | 2 | null) ?? null} aliases={aliases} loggedIn={!!user} format={v.format} initial={live} />
+            <ArenaClock kind={v.kind} publicId={v.public_id} mySlot={(v.my_slot as 1 | 2 | null) ?? null} aliases={aliases} loggedIn={!!user} format={v.format} initial={live} />
           )}
           <p className="small muted">
-            {v.format.rounds} rondas de {v.format.seconds_per_turn} segundos por competidor. El reloj y el orden de turnos los fija el
+            {v.format.rounds} {v.format.rounds === 1 ? "ronda" : "rondas"} de {v.format.seconds_per_turn} segundos por competidor. El reloj y el orden de turnos los fija el
             servidor: recargar no los reinicia. {isCompetitor ? "En tu turno, tirá el beat con el botón de la sala: tu rival y el público reciben una sola mezcla de voz y beat." : "Como público solo recibís audio y video: no podés publicar ni cambiar turnos."}
           </p>
           <MediaRoom publicId={v.public_id} isCompetitor={isCompetitor} />

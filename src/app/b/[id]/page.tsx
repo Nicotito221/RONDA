@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { loadEvent, loadLive, roomOpen, type EventView } from "./data";
 import { ArenaClock, ResultBanner } from "@/components/battle/ArenaClock";
 import { PrepCheck } from "@/components/battle/PrepCheck";
+import { ChampionshipPanel, type ChampionshipInfo } from "@/components/tournament/ChampionshipPanel";
 import { requestDb } from "@/lib/server/session";
 import { errorCode, errorMessage } from "@/lib/errors";
 import { COMMON_TIME_ZONES, formatInZone, toWallTime, zoneLabel, zonedWallTimeToUtc } from "@/lib/time";
@@ -23,7 +24,7 @@ const STATUS: Record<string, { text: string; tone: string }> = {
   preparacion: { text: "Preparación", tone: "lime" },
   cuenta_regresiva: { text: "Por empezar", tone: "pink" },
   en_curso: { text: "En vivo", tone: "pink" },
-  evaluacion: { text: "Votación abierta", tone: "pink" },
+  evaluacion: { text: "Evaluación", tone: "pink" },
   suspendida: { text: "Suspendida", tone: "warn" },
   finalizada: { text: "Finalizada", tone: "" },
   cancelada: { text: "Cancelada", tone: "pink" },
@@ -176,6 +177,8 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
   const rivalReady = live?.readiness.find((r) => r.slot !== v.my_slot);
   const preActive = ["rival_confirmado", "programacion_pendiente", "programada"].includes(v.status);
   const clockStates = ["cuenta_regresiva", "en_curso", "evaluacion"];
+  const champ = v.kind === "campeonato" ? await db.rpc<ChampionshipInfo | null>("championship_battle_info", { p_public_id: v.public_id }) : null;
+  const voteClosed = !!live?.vote_closes_at && new Date(live.vote_closes_at).getTime() <= new Date(live.server_now).getTime();
 
   return (
     <>
@@ -215,9 +218,10 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
       </section>
 
       {live?.result && <ResultBanner result={live.result} aliases={aliases} />}
+      {champ && <ChampionshipPanel info={champ} publicId={v.public_id} status={v.status} aliases={aliases} isParticipant={isParticipant} voteClosed={voteClosed} tz={viewerTz} />}
 
       {live && clockStates.includes(v.status) && (
-        <ArenaClock publicId={v.public_id} mySlot={(v.my_slot as 1 | 2 | null) ?? null} aliases={aliases} loggedIn={!!user} format={v.format} initial={live} />
+        <ArenaClock kind={v.kind} publicId={v.public_id} mySlot={(v.my_slot as 1 | 2 | null) ?? null} aliases={aliases} loggedIn={!!user} format={v.format} initial={live} />
       )}
 
       {isParticipant && v.status === "check_in" && (
@@ -295,7 +299,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
       )}
       {v.visibility === "privada" && <p className="small muted">Batalla privada: solo la ven ustedes dos.</p>}
       {v.status === "programacion_pendiente" || v.status === "rival_confirmado" ? <AutoRefresh seconds={10} /> : null}
-      {["preparacion_inmediata", "preparacion", "check_in"].includes(v.status) || (v.status === "programada" && open) ? <AutoRefresh seconds={3} /> : null}
+      {["preparacion_inmediata", "preparacion", "check_in"].includes(v.status) || (v.status === "programada" && open) || (v.status === "evaluacion" && voteClosed) ? <AutoRefresh seconds={3} /> : null}
     </>
   );
 }
