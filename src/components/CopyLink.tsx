@@ -28,7 +28,7 @@ export function CopyLink({ url, title = "Sala de prueba · RONDA", message }: { 
     <div className="stack">
       <label htmlFor="share-url" className="sr-only">Enlace</label>
       <input id="share-url" type="text" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
-      <div className="row">
+      <div className="share-grid">
         <button className="btn secondary" type="button" onClick={copy}>Copiar enlace</button>
         <button className="btn secondary" type="button" onClick={share}>Compartir</button>
         <a className="btn secondary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">

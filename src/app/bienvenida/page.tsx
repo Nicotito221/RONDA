@@ -89,7 +89,7 @@ export default async function Bienvenida({ searchParams }: { searchParams: Promi
             ))}
           </div>
         </fieldset>
-        <details className="card" style={{ background: "var(--panel-2)" }}>
+        <details className="card">
           <summary><strong>Reglas de la comunidad</strong> (versión {RULES_VERSION})</summary>
           <ul className="small">
             <li>Competís con respeto: nada de discriminación por origen, género, orientación, religión o discapacidad.</li>

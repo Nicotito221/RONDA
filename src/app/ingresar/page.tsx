@@ -59,13 +59,13 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
               <span>
                 <strong>{u.alias}</strong>
                 <br />
-                <span className="small muted">{u.time_zone}</span>
+                <span className="small muted">{u.time_zone.replace(/_/g, " ")}</span>
               </span>
               <span className="row">
                 {u.roles.map((r) => (
-                  <span key={r} className="pill pink">{r}</span>
+                  <span key={r} className="pill">{r}</span>
                 ))}
-                <span className="pill">prueba</span>
+                <span className="pill warn">prueba</span>
               </span>
             </button>
           ))}

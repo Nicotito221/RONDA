@@ -47,10 +47,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">Freestyle · batallas de rap</p>
-        <h1>
-          Rivales de tu nivel. <em>Público real.</em>
-        </h1>
+        <h1>Rivales de tu nivel. Público real.</h1>
         <p className="muted">
           {profile
             ? `Hola, ${profile.alias}. Nivel ${profile.level}${profile.provisional ? " (provisional)" : ""}.`

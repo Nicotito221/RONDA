@@ -143,14 +143,15 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
     <>
       {msg && <div className="notice error" role="alert">{msg}</div>}
       <section className="poster" aria-labelledby="titulo">
-        <p className="eyebrow">
-          Batalla {v.kind === "campeonato" ? "de campeonato" : "casual"} · {v.visibility === "publica" ? "pública" : "privada"}
-          {v.is_test_data && " · prueba"}
-        </p>
+        <div className="poster-tags">
+          <span className="pill">Batalla {v.kind === "campeonato" ? "de campeonato" : "casual"}</span>
+          <span className="pill">{v.visibility === "publica" ? "Pública" : "Privada"}</span>
+          {v.is_test_data && <span className="pill warn">Prueba</span>}
+        </div>
         <h1 id="titulo" className="sr-only">{a?.alias} vs {b?.alias}</h1>
         <div className="versus" aria-hidden="true">
           <Mc p={a} />
-          <span className="vs">VS</span>
+          <span className="vs">vs</span>
           <Mc p={b} />
         </div>
         <p style={{ textAlign: "center" }}><span className={`pill ${st.tone}`}>{st.text}</span></p>
@@ -205,7 +206,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
           <h2 id="compartir">Compartir</h2>
           <p className="small muted">El enlace sirve antes, durante y después. Si cambia el horario, se actualiza solo.</p>
           <CopyLink url={url} title={`${a?.alias} vs ${b?.alias} · RONDA`} message={`${a?.alias} vs ${b?.alias} en RONDA. Vení a mirar: ${url}`} />
-          <div className="row" style={{ marginTop: "0.5rem" }}>
+          <div className="share-grid two">
             {v.scheduled_start_at && <a className="btn secondary" href={`/b/${v.public_id}/calendario.ics`}>Agregar al calendario</a>}
             <a className="btn secondary" href={`/b/${v.public_id}/cartel`}>Descargar cartel para historias</a>
           </div>
