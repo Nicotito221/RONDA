@@ -63,7 +63,7 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
               </span>
               <span className="row">
                 {u.roles.map((r) => (
-                  <span key={r} className="pill">{r}</span>
+                  <span key={r} className="pill pink">{r}</span>
                 ))}
                 <span className="pill warn">prueba</span>
               </span>

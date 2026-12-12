@@ -1,35 +1,37 @@
-# Sistema visual «Esquinas»
+# Sistema visual «Cartel nocturno»
 
-Una batalla tiene dos esquinas: **rojo** (MC A) y **azul** (MC B). El resto de la interfaz es
-asfalto y tiza, para que el color aparezca solo donde importa: quién batalla, qué está en vivo y qué
-necesita tu respuesta. Los tokens viven en `src/app/globals.css`.
+Paleta original de RONDA con superficies en capas y brillos de luz de escenario. Los tokens viven
+en `src/app/globals.css`.
 
 ## Color
 
 | Token | Hex | Uso |
 |---|---|---|
-| `--asfalto` | `#15161b` | Fondo |
-| `--hormigon` / `--hormigon-2` | `#1e2027` / `#272a33` | Superficies, campos |
-| `--linea` | `#343744` | Bordes y separadores |
-| `--tiza` | `#eeebe4` | Texto y acción principal (botón lleno) |
-| `--gris` | `#9c9eaa` | Texto secundario |
-| `--rojo` | `#ff4a3d` | Esquina A, «En vivo», cosas que piden respuesta |
-| `--azul` | `#4d7cff` | Esquina B, «Programar batalla» |
-| `--ok` / `--aviso` / `--error` | `#46c98b` / `#f2b440` / `#ff6b5e` | Estados |
+| `--carbon` | `#0d0d0f` | Fondo (con brillos radiales rosa y lima arriba) |
+| `--panel` / `--panel-2` / `--panel-3` | `#17171b` / `#212127` / `#2a2a31` | Superficies, campos, botones secundarios |
+| `--line` | `#2e2e36` | Bordes |
+| `--text` | `#f6f1e7` | Texto |
+| `--muted` | `#a9a4ac` | Texto secundario |
+| `--lime` | `#c6f432` | Acción principal, ítem activo, confirmado, el «VS» |
+| `--pink` | `#ff4fa3` | En vivo, esquina A, lo que pide respuesta |
+| `--blue` | `#4fa8ff` | Esquina B |
+| `--warn` / `--danger` | `#ffc24b` / `#ff6b6b` | Prueba / avisos, errores |
+
+Cada color tiene su versión translúcida (`--lime-a`, `--pink-a`…) para fondos de etiquetas y avisos.
 
 ## Tipografía
 
-- **Big Shoulders** (800–900, eje óptico): títulos, nombres en el cartel, cuenta regresiva. Tono de cartelería callejera.
-- **Instrument Sans** (400–650): todo lo demás. Sentence case, sin mayúsculas forzadas.
-- Escala: 15 · 16 · 20 · 28 · 44 · 64 px.
+- **Big Shoulders** (800–900): títulos, nombres del cartel, cuenta regresiva, logotipo.
+- **Instrument Sans** (400–700): texto e interfaz.
 - Los carteles generados (`src/lib/poster.tsx`) usan las mismas fuentes desde `src/lib/fonts/`.
 
-## Formas y estructura
+## Componentes
 
-- Radios: controles 10 px, contenedores 16 px, cartel del encuentro 22 px.
-- Las secciones se separan con aire y una línea superior; solo lo que pide acción (`.card.accent`) se levanta como superficie.
-- Botón principal = tiza sobre asfalto. Secundario = contorno. `.btn.pink` (nombre heredado) = azul de «programar».
-- `.pill.pink` = en vivo / pide respuesta (rojo con punto). `.pill.lime` = confirmado (verde).
-- Pieza protagonista: el cartel `/b/<id>` con las dos esquinas, los avatares con borde de color y la cuenta regresiva.
+- Tarjetas (`.card`): gradiente `#1a1a1f → #151519`, borde blanco 6 %, radio 20 px, sombra suave. `.accent` = borde lima.
+- Portada (`.hero`) y cartel del encuentro (`.poster`): radio 26 px con brillos radiales; en el cartel, rosa a la izquierda y azul a la derecha.
+- Botones: píldora lima con resplandor; secundario en `--panel-2`; peligro con contorno rojo.
+- Navegación: barra flotante redondeada en celular, panel lateral en escritorio; activo en lima translúcido.
+- Listas navegables (`.link-row`): ícono en caja, título, detalle y flecha. Estados vacíos (`.empty-state`) con ícono.
+- Pestañas: segmentadas en píldora, activa en lima.
 
-Accesibilidad: foco visible en tiza, objetivos táctiles de 44 px o más, contraste AA en texto, `prefers-reduced-motion` respetado.
+Accesibilidad: foco visible en lima, objetivos táctiles de 44 px o más, `prefers-reduced-motion` respetado.

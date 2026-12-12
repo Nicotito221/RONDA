@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15161b",
+  themeColor: "#0d0d0f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -33,12 +33,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="shell">
           <header className="topbar">
             <a className="brand" href="/" aria-label="RONDA, inicio">
-              <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2a10 10 0 0 0 0 20z" fill="#ff4a3d" />
-                <path d="M12 2a10 10 0 0 1 0 20z" fill="#4d7cff" />
-                <circle cx="12" cy="12" r="4.2" fill="#15161b" />
+              <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="12.5" fill="none" stroke="#c6f432" strokeWidth="4" />
+                <circle cx="16" cy="16" r="5.5" fill="none" stroke="#ff4fa3" strokeWidth="3" />
               </svg>
-              RONDA
+              <span className="brand-word">RON<span>DA</span></span>
             </a>
             {env !== "production" && (
               <span className="env-badge" title="Todo el contenido es de prueba">

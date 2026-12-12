@@ -151,7 +151,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
         <h1 id="titulo" className="sr-only">{a?.alias} vs {b?.alias}</h1>
         <div className="versus" aria-hidden="true">
           <Mc p={a} />
-          <span className="vs">vs</span>
+          <span className="vs">VS</span>
           <Mc p={b} />
         </div>
         <p style={{ textAlign: "center" }}><span className={`pill ${st.tone}`}>{st.text}</span></p>
