@@ -71,7 +71,7 @@ export default async function Home() {
           <div className="notice ok"><span className="badge-dot" aria-hidden="true" />Tenés {todo} {todo === 1 ? "batalla que necesita" : "batallas que necesitan"} tu respuesta. <Link href="/agenda">Ir a la agenda</Link></div>
         )}
         <div className="hero-actions">
-          {profile ? <Link className="btn" href="/rivales">Desafiar a un rival</Link> : <Link className="btn" href="/ingresar">Ingresar</Link>}
+          {profile ? <Link className="btn" href="/buscar">Buscar rival</Link> : <Link className="btn" href="/ingresar">Ingresar</Link>}
           <Link className="btn secondary" href="/campeonatos">Ver campeonatos</Link>
         </div>
       </section>
@@ -146,8 +146,8 @@ export default async function Home() {
         <div className="card empty-state">
           <span className="ico"><Icon name="search" /></span>
           <div>
-            <p>La búsqueda aleatoria entre personas de tu nivel llega en la etapa 3. Mientras tanto, desafiá a alguien desde Rivales.</p>
-            <Link className="btn secondary" href="/medios">Probar sala de audio y video</Link>
+            <p>RONDA elige al azar entre personas de tu nivel que buscan lo mismo que vos: batallar ahora o acordar un horario.</p>
+            <Link className="btn secondary" href="/buscar">Buscar rival</Link>
           </div>
         </div>
       </section>

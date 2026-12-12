@@ -238,6 +238,8 @@ describe("campeonatos", () => {
   });
 
   it("las últimas plazas no se asignan a más personas que el cupo", async () => {
+    // Aislar del límite de torneos del plan: la copa relámpago sembrada (etapa 4) no cuenta acá.
+    await db.query(`delete from public.tournament_registrations where tournament_id = (select id from public.tournaments where slug = 'copa-relampago-prueba')`);
     // Dejar 2 plazas libres: hay 3 sembradas de 8 → ocupar 3 más directamente.
     await db.query(`insert into public.tournament_registrations (tournament_id, user_id, status, confirmed_at)
       select t.id, u, 'confirmada', now() from public.tournaments t, unnest(array['${U1}','${ADMIN}','${FILO}']::uuid[]) u

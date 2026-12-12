@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { requestDb } from "@/lib/server/session";
+import type { LiveView } from "@/components/battle/ArenaClock";
 
 export interface EventView {
   public_id: string;
@@ -37,11 +38,21 @@ export interface EventView {
 export const loadEvent = cache(async (id: string): Promise<EventView | null> => {
   if (!/^[a-f0-9]{16}$/.test(id)) return null;
   const { db } = await requestDb();
+  // Avanza los plazos persistidos (check-in, cuenta regresiva, turnos, voto) antes de mostrar.
+  await db.rpc("battle_tick", { p_public_id: id });
   return db.rpc<EventView | null>("battle_event_view", { p_public_id: id });
 });
 
+/** Estado en vivo (reloj, preparación, voto y resultado). */
+export const loadLive = cache(async (id: string): Promise<LiveView | null> => {
+  const { db } = await requestDb();
+  return db.rpc<LiveView | null>("battle_live_view", { p_public_id: id });
+});
+
+export const LIVE_STATUSES = ["preparacion_inmediata", "check_in", "preparacion", "cuenta_regresiva", "en_curso", "evaluacion"];
+
 export function roomOpen(v: EventView, nowMs = Date.now()): boolean {
-  if (v.status === "preparacion_inmediata") return true;
+  if (LIVE_STATUSES.includes(v.status)) return true;
   if (v.status !== "programada" || !v.scheduled_start_at) return false;
   const start = new Date(v.scheduled_start_at).getTime();
   return nowMs >= start - v.checkin_open_minutes * 60_000 && nowMs <= start + (v.duration_minutes + 30) * 60_000;

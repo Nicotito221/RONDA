@@ -443,3 +443,46 @@ details[open] > :not(summary) { animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2
 }
 .t-card .foot > span { min-width: 0; }
 .t-card .foot .btn { white-space: nowrap; flex-shrink: 0; }
+
+/* ───── Etapa 3: búsqueda, preparación y arena ───── */
+.tabular { font-variant-numeric: tabular-nums; }
+.search-pulse { overflow: hidden; border-radius: 18px; background: var(--panel-2); padding: 1.1rem 0; position: relative; }
+.search-pulse::before, .search-pulse::after { content: ""; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 1; }
+.search-pulse::before { left: 0; background: linear-gradient(90deg, var(--panel-2), transparent); }
+.search-pulse::after { right: 0; background: linear-gradient(270deg, var(--panel-2), transparent); }
+.search-track { display: flex; gap: 0.9rem; width: max-content; animation: search-slide 2.4s linear infinite; }
+.silhouette { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--panel-3); border: 2px solid var(--line); }
+.silhouette svg { fill: var(--muted); opacity: 0.7; }
+.silhouette.pink { border-color: var(--pink); } .silhouette.blue { border-color: var(--blue); } .silhouette.lime { border-color: var(--lime); }
+@keyframes search-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.checklist li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 14px; background: var(--panel-2); }
+.checklist .state { font-weight: 700; font-size: 0.85rem; }
+.checklist .state.ok { color: var(--lime); } .checklist .state.bad { color: var(--danger); } .checklist .state.wait { color: var(--muted); }
+.preview { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: #000; transform: scaleX(-1); }
+.arena-clock { text-align: center; display: grid; gap: 0.35rem; padding: 1rem; border-radius: 20px; background: var(--panel-2); border: 1px solid var(--line); }
+.arena-clock .big { font-family: var(--font-display, inherit); font-weight: 900; font-size: clamp(3rem, 16vw, 5.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.arena-clock .who { font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.arena-clock.slot1 { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink-a, transparent) inset; }
+.arena-clock.slot2 { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue-a, transparent) inset; }
+.arena-clock.slot1 .who { color: var(--pink); } .arena-clock.slot2 .who { color: var(--blue); }
+.turn-bar { height: 8px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.turn-bar > span { display: block; height: 100%; background: currentColor; transform-origin: left; transition: transform 0.25s linear; }
+.theme-word { font-family: var(--font-display, inherit); font-weight: 900; font-size: 2rem; color: var(--lime); text-transform: uppercase; letter-spacing: 0.06em; }
+.turns { display: flex; gap: 0.35rem; justify-content: center; }
+.turns span { width: 26px; height: 6px; border-radius: 99px; background: var(--panel-3); }
+.turns span.done { background: var(--muted); } .turns span.now { background: var(--lime); }
+.vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.vote-grid .btn.slot1 { background: var(--pink); color: #120a0f; } .vote-grid .btn.slot2 { background: var(--blue); color: #07101a; }
+.result-banner { text-align: center; display: grid; gap: 0.4rem; }
+.result-banner .winner { font-family: var(--font-display, inherit); font-weight: 900; font-size: clamp(2.2rem, 11vw, 3.6rem); line-height: 1; text-transform: uppercase; }
+.score-bars { display: grid; gap: 0.5rem; }
+.score-bars .bar { display: grid; grid-template-columns: 7rem 1fr 2.5rem; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+.score-bars .track { height: 10px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.score-bars .track > span { display: block; height: 100%; animation: fill 0.8s ease-out both; transform-origin: left; }
+@media (prefers-reduced-motion: reduce) {
+  .search-track { animation: none; }
+  .score-bars .track > span { animation: none; }
+}
+.result-banner .winner.pink { color: var(--pink); } .result-banner .winner.blue { color: var(--blue); }
+.arena-clock { margin-bottom: 1rem; }

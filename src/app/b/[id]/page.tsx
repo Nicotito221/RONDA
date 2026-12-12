@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { loadEvent, roomOpen, type EventView } from "./data";
+import { loadEvent, loadLive, roomOpen, type EventView } from "./data";
+import { ArenaClock, ResultBanner } from "@/components/battle/ArenaClock";
+import { PrepCheck } from "@/components/battle/PrepCheck";
 import { requestDb } from "@/lib/server/session";
 import { errorCode, errorMessage } from "@/lib/errors";
 import { COMMON_TIME_ZONES, formatInZone, toWallTime, zoneLabel, zonedWallTimeToUtc } from "@/lib/time";
@@ -18,7 +20,11 @@ const STATUS: Record<string, { text: string; tone: string }> = {
   preparacion_inmediata: { text: "Batalla ahora: sala abierta", tone: "lime" },
   programada: { text: "Programada", tone: "blue" },
   check_in: { text: "Check-in abierto", tone: "lime" },
+  preparacion: { text: "Preparación", tone: "lime" },
+  cuenta_regresiva: { text: "Por empezar", tone: "pink" },
   en_curso: { text: "En vivo", tone: "pink" },
+  evaluacion: { text: "Votación abierta", tone: "pink" },
+  suspendida: { text: "Suspendida", tone: "warn" },
   finalizada: { text: "Finalizada", tone: "" },
   cancelada: { text: "Cancelada", tone: "pink" },
   sin_resultado: { text: "Sin resultado", tone: "" },
@@ -119,6 +125,32 @@ async function attend(formData: FormData) {
   back(id);
 }
 
+async function checkIn(formData: FormData) {
+  "use server";
+  const id = String(formData.get("id"));
+  const { db } = await requestDb();
+  try {
+    await db.rpc("battle_check_in", { p_public_id: id });
+  } catch (e) {
+    back(id, e);
+  }
+  back(id);
+}
+
+async function setReady(formData: FormData) {
+  "use server";
+  const id = String(formData.get("id"));
+  const { db } = await requestDb();
+  let checks: unknown = {};
+  try { checks = JSON.parse(String(formData.get("checks") ?? "{}")); } catch { checks = {}; }
+  try {
+    await db.rpc("battle_set_ready", { p_public_id: id, p_ready: formData.get("ready") === "1", p_checks: checks });
+  } catch (e) {
+    back(id, e);
+  }
+  back(id);
+}
+
 // ───────── Página ─────────
 const initial = (s: string) => s.replace(/[^A-Za-z0-9]/g, "").slice(0, 1).toUpperCase() || "?";
 
@@ -138,6 +170,12 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
   const terminal = ["finalizada", "cancelada", "sin_resultado"].includes(v.status);
   const viewerTz = me?.time_zone ?? v.reference_time_zone ?? "America/Argentina/Buenos_Aires";
   const msg = errorMessage(error);
+  const live = await loadLive(v.public_id);
+  const aliases: [string, string] = [a?.alias ?? "?", b?.alias ?? "?"];
+  const myReady = live?.readiness.find((r) => r.slot === v.my_slot);
+  const rivalReady = live?.readiness.find((r) => r.slot !== v.my_slot);
+  const preActive = ["rival_confirmado", "programacion_pendiente", "programada"].includes(v.status);
+  const clockStates = ["cuenta_regresiva", "en_curso", "evaluacion"];
 
   return (
     <>
@@ -176,14 +214,57 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
         {v.status === "cancelada" && v.cancelled_reason && <p className="small muted" style={{ textAlign: "center" }}>Motivo: {v.cancelled_reason}</p>}
       </section>
 
-      {open && !terminal && (
-        <section className="card accent">
-          <h2>{isParticipant ? "La sala está abierta" : "En vivo"}</h2>
-          <Link className="btn block" href={`/b/${v.public_id}/sala`}>{isParticipant ? "Entrar a la sala" : "Mirar gratis"}</Link>
+      {live?.result && <ResultBanner result={live.result} aliases={aliases} />}
+
+      {live && clockStates.includes(v.status) && (
+        <ArenaClock publicId={v.public_id} mySlot={(v.my_slot as 1 | 2 | null) ?? null} aliases={aliases} loggedIn={!!user} format={v.format} initial={live} />
+      )}
+
+      {isParticipant && v.status === "check_in" && (
+        <section className="card accent stack" aria-labelledby="checkin">
+          <h2 id="checkin" style={{ margin: 0 }}>Check-in</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            Confirmá que estás. Si alguien no hace check-in dentro de los {5} minutos posteriores al horario, la batalla queda sin resultado por ausencia.
+          </p>
+          <ul className="checklist">
+            <li><span>Vos</span><span className={`state ${myReady?.checked_in ? "ok" : "wait"}`}>{myReady?.checked_in ? "Presente" : "Falta"}</span></li>
+            <li><span>Tu rival</span><span className={`state ${rivalReady?.checked_in ? "ok" : "wait"}`}>{rivalReady?.checked_in ? "Presente" : "Falta"}</span></li>
+          </ul>
+          {!myReady?.checked_in && (
+            <form action={checkIn}><input type="hidden" name="id" value={v.public_id} /><button className="btn block" type="submit">Estoy acá</button></form>
+          )}
         </section>
       )}
 
-      {isParticipant && !terminal && <ParticipantPanel v={v} myTz={me?.time_zone ?? "America/Argentina/Buenos_Aires"} />}
+      {isParticipant && (v.status === "preparacion_inmediata" || v.status === "preparacion") && (
+        <>
+          <PrepCheck publicId={v.public_id} action={setReady} iAmReady={!!myReady?.ready} />
+          <section className="card" aria-labelledby="listos">
+            <h2 id="listos" style={{ margin: 0 }}>¿Quién está listo?</h2>
+            <ul className="checklist">
+              <li><span>Vos</span><span className={`state ${myReady?.ready ? "ok" : "wait"}`}>{myReady?.ready ? "Listo" : "Preparándote"}</span></li>
+              <li><span>Tu rival</span><span className={`state ${rivalReady?.ready ? "ok" : "wait"}`}>{rivalReady?.ready ? "Listo" : "Preparándose"}</span></li>
+            </ul>
+            <p className="small muted" style={{ margin: 0 }}>Con los dos listos, el servidor arranca una cuenta regresiva de 10 segundos, sortea quién empieza y elige la temática.</p>
+          </section>
+        </>
+      )}
+
+      {!isParticipant && (v.status === "preparacion_inmediata" || v.status === "preparacion" || v.status === "check_in") && (
+        <section className="card">
+          <h2>Se están preparando</h2>
+          <p className="muted" style={{ margin: 0 }}>Los MCs están probando audio y video. La batalla arranca cuando los dos confirmen.</p>
+        </section>
+      )}
+
+      {open && !terminal && (
+        <section className="card accent">
+          <h2>{isParticipant ? "Arena" : "En vivo"}</h2>
+          <Link className="btn block" href={`/b/${v.public_id}/sala`}>{isParticipant ? "Entrar a la arena" : "Mirar gratis"}</Link>
+        </section>
+      )}
+
+      {isParticipant && preActive && <ParticipantPanel v={v} myTz={me?.time_zone ?? "America/Argentina/Buenos_Aires"} />}
 
       {!terminal && (
         <section className="card" aria-labelledby="asistencia">
@@ -214,6 +295,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
       )}
       {v.visibility === "privada" && <p className="small muted">Batalla privada: solo la ven ustedes dos.</p>}
       {v.status === "programacion_pendiente" || v.status === "rival_confirmado" ? <AutoRefresh seconds={10} /> : null}
+      {["preparacion_inmediata", "preparacion", "check_in"].includes(v.status) || (v.status === "programada" && open) ? <AutoRefresh seconds={3} /> : null}
     </>
   );
 }
