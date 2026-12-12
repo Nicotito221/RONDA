@@ -25,10 +25,10 @@ export function Countdown({ targetIso, serverNowIso }: { targetIso: string; serv
   return (
     <div>
       <div className="countdown" aria-hidden="true">
-        {d > 0 && <div><span>{d}</span><small>días</small></div>}
-        <div><span>{String(h).padStart(2, "0")}</span><small>horas</small></div>
-        <div><span>{String(m).padStart(2, "0")}</span><small>min</small></div>
-        <div><span>{String(s).padStart(2, "0")}</span><small>seg</small></div>
+        {d > 0 && <div><span key={`d${d}`}>{d}</span><small>días</small></div>}
+        <div><span key={`h${h}`}>{String(h).padStart(2, "0")}</span><small>horas</small></div>
+        <div><span key={`m${m}`}>{String(m).padStart(2, "0")}</span><small>min</small></div>
+        <div><span key={`s${s}`}>{String(s).padStart(2, "0")}</span><small>seg</small></div>
       </div>
       <p className="sr-only" aria-live="polite">Faltan {d > 0 ? `${d} días, ` : ""}{h} horas y {m} minutos</p>
     </div>

@@ -51,7 +51,7 @@ export default async function Agenda() {
           {" · "}{i.visibility}
         </div>
       </div>
-      <span className={`pill ${i.awaiting_me || i.my_choice_needed ? "pink" : i.status === "programada" ? "lime" : ""}`}>
+      <span className={`pill ${i.awaiting_me || i.my_choice_needed ? "pink" : i.status === "programada" ? "blue" : ""}`}>
         {i.awaiting_me ? "Te toca responder" : i.my_choice_needed ? "Te toca elegir" : LABEL[i.status] ?? i.status}
       </span>
     </li>

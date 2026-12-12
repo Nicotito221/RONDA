@@ -45,7 +45,8 @@ try {
   await sol.getByLabel("Tengo 18 años o más").check();
   await sol.getByLabel("Acepto las reglas de la comunidad").check();
   await sol.getByRole("button", { name: "Listo, a competir" }).click();
-  await sol.waitForLoadState("networkidle");
+  // La redirección llega después de la acción del servidor (y de la transición de pantalla).
+  await sol.waitForURL((u) => !u.pathname.startsWith("/bienvenida"), { timeout: 15000 }).catch(() => {});
   assert.ok(!sol.url().includes("/bienvenida"), "el perfil quedó completo");
   ok("Perfil inicial completo (Sol_Rimas)");
 

@@ -16,7 +16,7 @@ const STATUS: Record<string, { text: string; tone: string }> = {
   rival_confirmado: { text: "Rival confirmado: falta elegir cuándo", tone: "lime" },
   programacion_pendiente: { text: "Acordando horario", tone: "warn" },
   preparacion_inmediata: { text: "Batalla ahora: sala abierta", tone: "lime" },
-  programada: { text: "Programada", tone: "lime" },
+  programada: { text: "Programada", tone: "blue" },
   check_in: { text: "Check-in abierto", tone: "lime" },
   en_curso: { text: "En vivo", tone: "pink" },
   finalizada: { text: "Finalizada", tone: "" },

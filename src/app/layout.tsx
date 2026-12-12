@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import "./globals.css";
 import { Big_Shoulders, Instrument_Sans } from "next/font/google";
 import { BottomNav } from "@/components/BottomNav";
@@ -33,11 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="shell">
           <header className="topbar">
             <a className="brand" href="/" aria-label="RONDA, inicio">
-              <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-                <circle cx="16" cy="16" r="12.5" fill="none" stroke="#c6f432" strokeWidth="4" />
-                <circle cx="16" cy="16" r="5.5" fill="none" stroke="#ff4fa3" strokeWidth="3" />
-              </svg>
-              <span className="brand-word">RON<span>DA</span></span>
+              RONDA
             </a>
             {env !== "production" && (
               <span className="env-badge" title="Todo el contenido es de prueba">
@@ -46,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             )}
           </header>
           <BottomNav />
-          <main id="contenido">{children}</main>
+          <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
         </div>
         <ServiceWorkerRegister />
       </body>

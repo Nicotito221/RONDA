@@ -35,3 +35,18 @@ Cada color tiene su versión translúcida (`--lime-a`, `--pink-a`…) para fondo
 - Pestañas: segmentadas en píldora, activa en lima.
 
 Accesibilidad: foco visible en lima, objetivos táctiles de 44 px o más, `prefers-reduced-motion` respetado.
+
+## Alineado con Figma
+
+Archivo: https://www.figma.com/design/DoIBz4wHNi43ScP9llwrMt (Fundamentos, Componentes, Pantallas).
+Titulares en Big Shoulders Black en mayúsculas, marca «RONDA» con punto lima, estados: en vivo rosa,
+programada azul, abierto lima. Avatares oscuros con anillo del color de su esquina.
+
+## Movimiento
+
+- Al entrar a cada pantalla: el titular se revela y los bloques suben en cascada (una sola vez).
+- Cambio de pantalla con transición suave (View Transitions de React/Next; si el navegador no la soporta, no pasa nada).
+- Cartel del encuentro: los MCs entran desde sus esquinas, el «VS» aparece con rebote y late; los brillos se mueven lento; cada dígito de la cuenta regresiva entra al cambiar.
+- «En vivo» late; las barras de cupo se llenan; botones y tarjetas responden al tocar o pasar el mouse.
+- La barra superior se vuelve sólida al hacer scroll (scroll-driven animations).
+- Todo se desactiva con `prefers-reduced-motion`.
