@@ -127,6 +127,7 @@ try {
 
   // Membresía simulada
   await luna.goto(`${BASE}/suscripcion`);
+  await luna.getByLabel(/Acepto los términos/).check();
   await luna.getByRole("button", { name: /Suscribirme|Continuar al pago/ }).click();
   await luna.waitForURL(/\/demo\/checkout\//);
   await luna.getByRole("button", { name: "Pagar (aprobado)" }).click();
@@ -137,11 +138,12 @@ try {
   await shot(luna, "20-inscripta");
   ok("Inscripción con membresía simulada");
 
+  // Desde la etapa 4, MC_Luna también está en la Copa Relámpago: con el plan de prueba
+  // (2 torneos simultáneos) ya no puede sumar otro, y la página lo dice antes de intentar.
   await luna.goto(`${BASE}/campeonatos/torneo-prueba-completo`);
-  await luna.getByRole("button", { name: /lista de espera|Inscribirme/i }).click();
-  await luna.waitForLoadState("networkidle");
-  await shot(luna, "21-lista-de-espera");
-  ok("Campeonato completo: lista de espera");
+  await luna.getByText("Llegaste al límite de torneos simultáneos").waitFor();
+  await shot(luna, "21-limite-de-torneos");
+  ok("Campeonato completo con el límite del plan alcanzado: se avisa sin cobrar ni anotar");
 
   // ── Admin ──
   const admin = await login(ctxAdmin, "Admin_Demo");

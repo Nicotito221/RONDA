@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requestDb } from "@/lib/server/session";
 import { formatInZone } from "@/lib/time";
 import { Icon } from "@/components/Icon";
+import { CommunitySlots } from "@/components/community/CommunitySlots";
 
 export const dynamic = "force-dynamic";
 
@@ -162,6 +163,7 @@ export default async function Home() {
             <Link className="btn secondary" href="/buscar">Buscar rival</Link>
           </div>
         </div>
+        <div className="card"><h3 style={{ marginTop: 0 }}>Franjas de comunidad</h3><CommunitySlots db={db} timeZone={tz} /></div>
       </section>
     </>
   );

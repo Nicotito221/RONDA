@@ -1,7 +1,7 @@
 # RONDA
 
 Plataforma de batallas de freestyle: rivales de tu nivel, público real y campeonatos con membresía.
-Este repositorio contiene las **etapas 1 y 2** (base, cuentas, agenda y campeonatos) como **demo local**.
+Este repositorio contiene las **etapas 1 a 6** del plan (base, cuentas y agenda, batalla casual, campeonato, talento y operación, activación comercial) como **demo local**. Los cobros reales están bloqueados hasta completar la lista de lanzamiento.
 
 > Todo el contenido de la demo es de prueba: cuentas `*.demo.ronda.test`, importe simbólico marcado
 > como «importe de prueba» y pagos simulados. Nada se cobra ni se envía a terceros.
@@ -63,6 +63,9 @@ Necesita la app y `npm run medios` corriendo, y Playwright instalado aparte
 node tests/e2e/recorrido-demo.mjs http://localhost:3000 capturas/
 ```
 
+Un recorrido por etapa (`tests/e2e/recorrido-etapa2.mjs` … `recorrido-etapa6.mjs`). Cada uno necesita una base de demo nueva:
+`RONDA_DEMO_DATA_DIR=/tmp/ronda-N npm start` y luego `node tests/e2e/recorrido-etapaN.mjs http://localhost:3000 capturas/`.
+
 ## Pasar a servicios reales
 
 Copiá `.env.example` a `.env.local` y completá las variables. Cada pieza se cambia por separado:
@@ -80,3 +83,6 @@ Copiá `.env.example` a `.env.local` y completá las variables. Cada pieza se ca
 - [Audio y video: diseño y protocolo de prueba real](docs/medios.md)
 - [Reporte de la etapa 1: implementado, verificado y pendiente](docs/reporte-etapa-1.md)
 - [Reporte de la etapa 2: perfil, rivales, /b/<id>, agenda y campeonatos](docs/reporte-etapa-2.md)
+- [Reporte de las etapas 3 y 4: batalla casual y campeonato completo](docs/reporte-etapas-3-4.md)
+- [Reporte de la etapa 5: talento y operación del piloto](docs/reporte-etapa-5.md)
+- [Reporte de la etapa 6: activación comercial y estado general](docs/reporte-etapa-6.md)

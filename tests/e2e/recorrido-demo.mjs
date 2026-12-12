@@ -119,6 +119,7 @@ try {
   await a.goto(`${BASE}/suscripcion`);
   await a.getByRole("heading", { name: "Sin cobertura paga" }).waitFor();
   await shot(a, "06-membresia");
+  await a.getByLabel(/Acepto los términos/).check();
   await a.getByRole("button", { name: /Suscribirme|Continuar al pago/ }).click();
   await a.waitForURL(/\/demo\/checkout\//);
   await shot(a, "07-checkout-simulado");

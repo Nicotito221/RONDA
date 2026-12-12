@@ -1,3 +1,4 @@
+import { CommunitySlots } from "@/components/community/CommunitySlots";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/server/guards";
@@ -98,6 +99,7 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<{
           <label className="check"><input type="checkbox" name="wider" value="1" /> Acepto rivales de un nivel más o menos</label>
           <p className="small muted" style={{ margin: 0 }}>Modalidad casual: el público elige su favorito y no cambia tu clasificación.</p>
           <button className="btn block" type="submit">Buscar rival</button>
+          <CommunitySlots db={db} timeZone={me.time_zone} compact />
         </form>
       )}
 

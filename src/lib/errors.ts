@@ -2,6 +2,13 @@ import { RpcError } from "@/lib/db/types";
 
 /** Mensajes para los códigos de negocio que devuelven las funciones del servidor. */
 export const ERROR_MESSAGES: Record<string, string> = {
+  cobros_reales_no_autorizados: "Un plan con importe real solo se activa con los cobros reales habilitados en Lanzamiento.",
+  falta_revision_legal: "Primero verificá la evidencia de revisión legal.",
+  evidencia_requerida: "Contá dónde está la evidencia (al menos 10 caracteres).",
+  confirmacion_invalida: "La frase de confirmación no coincide.",
+  lanzamiento_incompleto: "Faltan controles de la lista de lanzamiento.",
+  entorno_no_listo: "El entorno no tiene configurados pagos, medios y base reales.",
+  aceptar_politicas: "Tenés que aceptar los términos y la política de reembolsos.",
   ya_verificado: "Tu cuenta ya está verificada.",
   solicitud_pendiente: "Ya tenés una solicitud en revisión.",
   solicitud_no_encontrada: "Esa solicitud ya fue revisada o no existe.",

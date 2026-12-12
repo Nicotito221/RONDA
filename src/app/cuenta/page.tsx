@@ -58,11 +58,14 @@ export default async function Cuenta() {
         {p.roles.includes("scout") ? <Link className="btn secondary" href="/talento">Buscar talento</Link> : <Link className="btn secondary" href="/verificacion">Soy profesional: verificarme</Link>}
         {(p.roles.includes("moderador") || p.roles.includes("administrador")) && <Link className="btn secondary" href="/moderacion">Moderación</Link>}
         {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/operacion">Operación del piloto</Link>}
+        {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/planes">Planes</Link>}
+        {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/lanzamiento">Lanzamiento</Link>}
         {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/campeonatos">Administrar campeonatos</Link>}
       </div>
       <section className="card">
         <h2>Membresía</h2>
         <Link className="btn secondary" href="/suscripcion">Ver estado de RONDA Competidor</Link>
+        <Link className="btn secondary" href="/legal">Políticas</Link>
       </section>
       <form action={logout}>
         <button className="btn danger" type="submit">Salir</button>
