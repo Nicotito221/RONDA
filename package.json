@@ -1,0 +1,39 @@
+{
+  "name": "ronda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RONDA: batallas de freestyle con rivales de tu nivel, público real y campeonatos.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "medios": "node scripts/medios.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:all": "vitest run",
+    "demo:reset": "node -e \"require('fs').rmSync('.ronda-demo/pgdata',{recursive:true,force:true});console.log('Base de la demo reiniciada')\""
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.20.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
