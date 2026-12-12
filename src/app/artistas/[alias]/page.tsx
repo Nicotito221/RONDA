@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requestDb } from "@/lib/server/session";
 import { formatInZone } from "@/lib/time";
+import { errorMessage } from "@/lib/errors";
+import { ReportForm } from "@/components/moderation/ReportForm";
 
 export const dynamic = "force-dynamic";
 
@@ -22,15 +24,18 @@ export async function generateMetadata({ params }: { params: Promise<{ alias: st
 
 const initial = (s: string) => s.replace(/[^A-Za-z0-9]/g, "").slice(0, 1).toUpperCase() || "?";
 
-export default async function Artista({ params }: { params: Promise<{ alias: string }> }) {
+export default async function Artista({ params, searchParams }: { params: Promise<{ alias: string }>; searchParams: Promise<{ reporte?: string; error?: string }> }) {
   const { alias } = await params;
-  const { db } = await requestDb();
+  const sp = await searchParams;
+  const { db, user } = await requestDb();
   const p = await db.rpc<Profile | null>("artist_profile", { p_alias: decodeURIComponent(alias) });
   if (!p) notFound();
   const tz = "America/Argentina/Buenos_Aires";
   return (
     <>
       <p className="eyebrow"><Link href="/ranking">← Ranking</Link></p>
+      {sp.reporte === "enviado" && <div className="notice ok" role="status">Reporte enviado. Lo revisa el equipo de moderación.</div>}
+      {errorMessage(sp.error) && <div className="notice error" role="alert">{errorMessage(sp.error)}</div>}
       <section className="hero stack" style={{ textAlign: "center" }}>
         <span className="avatar big" aria-hidden="true" style={{ margin: "0 auto" }}>{initial(p.alias)}</span>
         <h1 style={{ margin: 0 }}>{p.alias}</h1>
@@ -91,6 +96,7 @@ export default async function Artista({ params }: { params: Promise<{ alias: str
           </ul>
         )}
       </section>
+      {user && <ReportForm alias={p.alias} back={`/artistas/${encodeURIComponent(p.alias)}`} label={`Reportar a ${p.alias}`} />}
     </>
   );
 }

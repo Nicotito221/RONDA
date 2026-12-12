@@ -1,3 +1,4 @@
+import { ReportForm } from "@/components/moderation/ReportForm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -155,9 +156,9 @@ async function setReady(formData: FormData) {
 // ───────── Página ─────────
 const initial = (s: string) => s.replace(/[^A-Za-z0-9]/g, "").slice(0, 1).toUpperCase() || "?";
 
-export default async function Encuentro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function Encuentro({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; reporte?: string }> }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, reporte } = await searchParams;
   const v = await loadEvent(id);
   if (!v) notFound(); // inexistente o privada sin permiso: misma respuesta
   const { db, user } = await requestDb();
@@ -183,6 +184,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
   return (
     <>
       {msg && <div className="notice error" role="alert">{msg}</div>}
+      {reporte === "enviado" && <div className="notice ok" role="status">Reporte enviado. Lo revisa el equipo de moderación.</div>}
       <section className="poster" aria-labelledby="titulo">
         <div className="poster-tags">
           <span className="pill">Batalla {v.kind === "campeonato" ? "de campeonato" : "casual"}</span>
@@ -298,6 +300,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
         </section>
       )}
       {v.visibility === "privada" && <p className="small muted">Batalla privada: solo la ven ustedes dos.</p>}
+      {user && <ReportForm battle={v.public_id} back={`/b/${v.public_id}`} label="Reportar esta batalla" />}
       {v.status === "programacion_pendiente" || v.status === "rival_confirmado" ? <AutoRefresh seconds={10} /> : null}
       {["preparacion_inmediata", "preparacion", "check_in"].includes(v.status) || (v.status === "programada" && open) || (v.status === "evaluacion" && voteClosed) ? <AutoRefresh seconds={3} /> : null}
     </>

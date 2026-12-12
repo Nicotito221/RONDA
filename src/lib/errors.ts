@@ -2,6 +2,18 @@ import { RpcError } from "@/lib/db/types";
 
 /** Mensajes para los códigos de negocio que devuelven las funciones del servidor. */
 export const ERROR_MESSAGES: Record<string, string> = {
+  ya_verificado: "Tu cuenta ya está verificada.",
+  solicitud_pendiente: "Ya tenés una solicitud en revisión.",
+  solicitud_no_encontrada: "Esa solicitud ya fue revisada o no existe.",
+  solo_profesionales_verificados: "Esta sección es solo para profesionales verificados.",
+  propuesta_ya_abierta: "Ya tenés una propuesta abierta con esta persona.",
+  propuesta_no_es_borrador: "Esa propuesta ya no es un borrador.",
+  limite_de_contacto: "Llegaste al máximo de 5 propuestas enviadas en 24 horas.",
+  reporte_sin_destino: "Este reporte no apunta a una persona: solo se puede cerrar.",
+  limite_de_reportes: "Llegaste al máximo de reportes por día.",
+  reporte_no_encontrado: "Ese reporte ya fue resuelto.",
+  cuenta_suspendida: "Tu cuenta está suspendida temporalmente por moderación.",
+  no_se_puede_suspender: "Esa batalla ya no está en vivo.",
   no_autenticado: "Necesitás ingresar para hacer esto.",
   completa_tu_perfil: "Completá tu perfil antes de seguir.",
   debe_ser_mayor: "RONDA es solo para mayores de 18 años.",

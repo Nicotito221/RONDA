@@ -54,6 +54,10 @@ export default async function Cuenta() {
         <Link className="btn secondary" href={`/artistas/${encodeURIComponent(p.alias)}`}>Mi perfil público</Link>
         <Link className="btn secondary" href="/ranking">Ranking</Link>
         {p.roles.includes("jurado") && <Link className="btn secondary" href="/jurado">Panel de jurado</Link>}
+        <Link className="btn secondary" href="/propuestas">Propuestas</Link>
+        {p.roles.includes("scout") ? <Link className="btn secondary" href="/talento">Buscar talento</Link> : <Link className="btn secondary" href="/verificacion">Soy profesional: verificarme</Link>}
+        {(p.roles.includes("moderador") || p.roles.includes("administrador")) && <Link className="btn secondary" href="/moderacion">Moderación</Link>}
+        {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/operacion">Operación del piloto</Link>}
         {p.roles.includes("administrador") && <Link className="btn secondary" href="/admin/campeonatos">Administrar campeonatos</Link>}
       </div>
       <section className="card">
