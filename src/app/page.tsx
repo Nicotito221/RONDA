@@ -4,6 +4,7 @@ import { requestDb } from "@/lib/server/session";
 import { formatInZone } from "@/lib/time";
 import { Icon } from "@/components/Icon";
 import { LiquidType } from "@/components/LiquidType";
+import { NumberTicker } from "@/components/fx/NumberTicker";
 import { CommunitySlots } from "@/components/community/CommunitySlots";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,7 @@ export default async function Home() {
         <aside aria-label={featured ? "Batalla destacada" : "Cómo funciona"}>
           {featured ? (
             <Link className="tile-card feature-battle" href={`/b/${featured.public_id}`}>
+              <span className="beam" aria-hidden="true" />
               <ViewTransition name={`battle-${featured.public_id}`} share="morph" default="none">
                 <div className="fb-poster">
                   <span className="fb-name fb-a">{featured.aliases[0]}<small>Esquina A</small></span>
@@ -137,9 +139,9 @@ export default async function Home() {
         <section className="tile-card span-2" aria-labelledby="hoy">
           <header><h2 id="hoy">Hoy en RONDA</h2></header>
           <dl className="stats">
-            <div className={feed.live.length > 0 ? "on" : undefined}><dt>En vivo</dt><dd>{feed.live.length}</dd></div>
-            <div><dt>Programadas</dt><dd>{feed.upcoming.length}</dd></div>
-            <div><dt>Torneos</dt><dd>{open.length}</dd></div>
+            <div className={feed.live.length > 0 ? "on" : undefined}><dt>En vivo</dt><dd><NumberTicker value={feed.live.length} /></dd></div>
+            <div><dt>Programadas</dt><dd><NumberTicker value={feed.upcoming.length} /></dd></div>
+            <div><dt>Torneos</dt><dd><NumberTicker value={open.length} /></dd></div>
           </dl>
         </section>
 

@@ -4,6 +4,8 @@ import { ViewTransition } from "react";
 import "./globals.css";
 import { Epilogue, JetBrains_Mono } from "next/font/google";
 import { NavList, TAB_ITEMS, TOP_ITEMS } from "@/components/shell/Nav";
+import { CommandMenu } from "@/components/shell/CommandMenu";
+import { Spotlight } from "@/components/fx/Spotlight";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { SubmitFeedback } from "@/components/SubmitFeedback";
 import { requestDb } from "@/lib/server/session";
@@ -54,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <NavList items={TOP_ITEMS} variant="top" label="Navegación principal" />
             <div className="appbar-end">
               {envLabel && <span className="env-badge" title="Todo el contenido es de prueba">{envLabel}</span>}
+              <CommandMenu />
               {alias ? (
                 <>
                   <Link className="btn sm only-wide" href="/buscar">Buscar rival</Link>
@@ -71,22 +74,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
 
+        {/* Pie en columnas, a partir de HyperUI «Footers» (MIT, github.com/markmead/hyperui) */}
         <footer className="site-foot">
           <div className="site-foot-in">
-            <span className="brand small-brand"><span className="mark" aria-hidden="true" />RONDA</span>
-            <nav aria-label="Enlaces secundarios">
-              <Link href="/ranking">Ranking</Link>
-              <Link href="/medios">Sala de prueba</Link>
-              <Link href="/legal">Reglas y políticas</Link>
+            <div className="foot-brand">
+              <span className="brand small-brand"><span className="mark" aria-hidden="true" />RONDA</span>
+              <p>Batallas de freestyle en vivo contra rivales de tu nivel, con público real.</p>
+            </div>
+            <nav className="foot-cols" aria-label="Enlaces del sitio">
+              <div><p className="foot-head">Competir</p><Link href="/buscar">Buscar rival</Link><Link href="/campeonatos">Campeonatos</Link><Link href="/ranking">Ranking</Link></div>
+              <div><p className="foot-head">Tu espacio</p><Link href="/agenda">Agenda</Link><Link href="/cuenta">Cuenta</Link><Link href="/medios">Sala de prueba</Link></div>
+              <div><p className="foot-head">Ayuda</p><Link href="/legal">Reglas y políticas</Link><Link href="/legal/terminos">Términos</Link></div>
             </nav>
-            <span className="foot-note">Batallas de freestyle en vivo · +18</span>
           </div>
+          <div className="site-foot-bottom"><span>Solo para mayores de 18</span>{envLabel && <span>{envLabel}: todo el contenido es de prueba</span>}</div>
         </footer>
 
         <div className="tabbar" style={{ viewTransitionName: "tabbar" }}>
           <NavList items={TAB_ITEMS} variant="tab" label="Navegación principal" />
         </div>
 
+        <Spotlight />
         <ServiceWorkerRegister />
         <SubmitFeedback />
       </body>

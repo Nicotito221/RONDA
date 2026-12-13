@@ -3,19 +3,16 @@
 import { useEffect, useState } from "react";
 
 /**
- * Retratos que pasan mientras el servidor busca de verdad. Son siluetas
- * genéricas: no representan personas conectadas ni anticipan el resultado.
+ * Indicador de «buscando rival»: cinco puntos que laten en cadena con los colores de la marca.
+ * A partir de Uiverse.io, loader de adamgiebl «thin-lionfish-5» (MIT, github.com/uiverse-io/galaxy):
+ * mismos puntos y pulso, con la paleta de RONDA y quieto con movimiento reducido.
  */
 export function SearchPulse() {
-  const tones = ["pink", "blue", "lime", "pink", "blue", "lime"];
+  const tones = ["pink", "blue", "lime", "blue", "pink"];
   return (
     <div className="search-pulse" role="img" aria-label="Buscando rival">
-      <div className="search-track" aria-hidden="true">
-        {[...tones, ...tones].map((t, i) => (
-          <span key={i} className={`silhouette ${t}`}>
-            <svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="15" r="7" /><path d="M6 38c1-9 7-13 14-13s13 4 14 13z" /></svg>
-          </span>
-        ))}
+      <div className="dots-pulse" aria-hidden="true">
+        {tones.map((t, i) => <span key={i} className={t} />)}
       </div>
     </div>
   );

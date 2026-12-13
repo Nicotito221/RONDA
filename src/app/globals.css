@@ -540,14 +540,6 @@ main > .btn.block:first-of-type { margin-bottom: 1rem; }
 
 /* ═════════ 14. Pantallas específicas ═════════ */
 /* Búsqueda de rival */
-.search-pulse { position: relative; overflow: hidden; padding: 1.1rem 0; border-radius: var(--r-md); background: var(--s2); }
-.search-pulse::before, .search-pulse::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 56px; }
-.search-pulse::before { left: 0; background: linear-gradient(90deg, var(--s2), transparent); }
-.search-pulse::after { right: 0; background: linear-gradient(270deg, var(--s2), transparent); }
-.search-track { display: flex; gap: 0.9rem; width: max-content; animation: search-slide 2.4s linear infinite; }
-.silhouette { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--s3); border: 2px solid var(--hair-2); }
-.silhouette svg { fill: var(--text-3); }
-.silhouette.pink { border-color: var(--pink); } .silhouette.blue { border-color: var(--blue); } .silhouette.lime { border-color: var(--lime); }
 .preview { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-md); background: #000; transform: scaleX(-1); }
 
 /* Arena */
@@ -858,3 +850,92 @@ th, td { padding: var(--sp-3) var(--sp-2); }
 ::view-transition-new(.page) { animation: 240ms var(--ease-enter) 40ms both vt-in-up; }
 ::view-transition-old(.page) { animation: 140ms ease-in both vt-out; }
 @keyframes vt-in-up { from { opacity: 0; transform: translateY(8px); } }
+
+/* ═════════ 22. Componentes de librerías gratuitas (adaptados; fuentes en docs/componentes-externos.md) ═════════ */
+
+/* shadcn/ui «Command»: disparador en la barra y diálogo Ctrl/⌘ K */
+.cmdk-trigger { display: inline-flex; align-items: center; gap: var(--sp-2); height: 40px; padding: 0 6px 0 var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--hair); background: var(--s1); color: var(--text-3); font: inherit; font-size: 14px; cursor: pointer; transition: border-color var(--m-out) ease, color var(--m-out) ease; }
+.cmdk-trigger:hover { border-color: var(--hair-3); color: var(--text-2); transition-duration: var(--m-in); }
+.cmdk-trigger span { min-width: 96px; text-align: left; }
+kbd { display: inline-flex; align-items: center; height: 24px; padding: 0 6px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-3); background: var(--s2); border: 1px solid var(--hair); }
+.cmdk { width: min(560px, calc(100vw - 32px)); max-height: min(480px, 70vh); margin: 12vh auto auto; padding: 0; border: 1px solid var(--hair-2); border-radius: var(--r-lg); background: var(--s1); color: var(--text); overflow: hidden; box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.8); }
+.cmdk[open] { display: flex; flex-direction: column; animation: cmdk-in 180ms var(--ease-enter) both; }
+.cmdk::backdrop { background: rgba(5, 5, 7, 0.6); animation: fade-in 180ms ease both; }
+@keyframes cmdk-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } }
+.cmdk-input { display: flex; align-items: center; gap: var(--sp-3); height: 56px; padding: 0 var(--sp-4); border-bottom: 1px solid var(--hair); color: var(--text-3); }
+.cmdk-input input { flex: 1; min-height: 0; height: 100%; padding: 0; border: 0; background: none !important; box-shadow: none !important; font-size: 16px; color: var(--text); }
+.cmdk-list { list-style: none; margin: 0; padding: var(--sp-2); overflow-y: auto; }
+.cmdk-list li + li { margin-top: 0; }
+.cmdk-group { margin: var(--sp-2) var(--sp-2) var(--sp-1); font-size: 13px; font-weight: 500; color: var(--text-3); }
+.cmdk-item { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-sm); cursor: pointer; font-size: 15px; }
+.cmdk-item[aria-selected="true"] { background: var(--tonal); }
+.cmdk-item[aria-selected="true"] > span:first-child { color: var(--lime); }
+.cmdk-hint { color: var(--text-3); font-size: 13px; }
+.cmdk-item kbd { margin-left: auto; }
+.cmdk-empty { padding: var(--sp-6) 0; text-align: center; color: var(--text-3); font-size: 14px; }
+
+/* Magic UI «Magic Card»: luz que sigue al puntero en borde e interior de las tarjetas con enlace */
+.has-spot :is(.t-card, .battle-card, .feature-battle, .user-btn, .choice, a.card) { isolation: isolate; }
+.has-spot :is(.t-card, .battle-card, .feature-battle, .user-btn, .choice, a.card)::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; padding: 1.5px; opacity: 0;
+  background: radial-gradient(220px circle at var(--mx, -999px) var(--my, -999px), rgba(198, 244, 50, 0.55), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity var(--m-out) ease;
+}
+.has-spot :is(.t-card, .battle-card, .feature-battle, .user-btn, .choice, a.card)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), rgba(198, 244, 50, 0.07), transparent 70%);
+  transition: opacity var(--m-out) ease;
+}
+.has-spot :is(.t-card, .battle-card, .feature-battle, .user-btn, .choice, a.card):hover::after,
+.has-spot :is(.t-card, .battle-card, .feature-battle, .user-btn, .choice, a.card):hover::before { opacity: 1; transition-duration: var(--m-card); }
+
+/* Magic UI «Border Beam»: un haz recorre el borde de la batalla destacada (8 s, lineal) */
+.feature-battle { position: relative; }
+.beam { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; border: 1.5px solid transparent;
+  -webkit-mask: linear-gradient(transparent, transparent) padding-box, linear-gradient(#000, #000) border-box; mask: linear-gradient(transparent, transparent) padding-box intersect, linear-gradient(#000, #000) border-box; -webkit-mask-composite: source-in; }
+.beam::after { content: ""; position: absolute; width: 90px; aspect-ratio: 1; offset-path: rect(0 auto auto 0 round 90px); background: linear-gradient(to left, var(--lime), var(--pink), transparent); animation: beam 8s linear infinite; }
+@keyframes beam { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+/* HyperUI «Footers»: marca y frase a la izquierda, columnas de enlaces, franja inferior */
+.site-foot-in { display: grid; gap: var(--sp-6); align-items: start; padding-top: var(--sp-7); padding-bottom: var(--sp-6); }
+.foot-brand p { margin: var(--sp-3) 0 0; max-width: 34ch; color: var(--text-3); font-size: 15px; }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+.foot-cols > div { display: flex; flex-direction: column; }
+.foot-head { margin: 0 0 var(--sp-2); font-size: 13px; font-weight: 500; color: var(--text-3); }
+.site-foot .foot-cols a { min-height: 40px; display: inline-flex; align-items: center; color: var(--text-2); font-size: 15px; text-decoration: none; }
+.site-foot .foot-cols a:hover { color: var(--text); }
+.site-foot-bottom { max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: var(--sp-4) var(--gutter) var(--sp-5); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) var(--sp-5); border-top: 1px solid var(--hair); font-size: 13px; color: var(--text-3); }
+@media (min-width: 900px) { .site-foot-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+@media (max-width: 639px) { .foot-cols { grid-template-columns: 1fr 1fr; } }
+
+/* Flowbite «Timeline»: línea vertical con puntos; lo que ya pasó, en lima */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 var(--sp-5); position: relative; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--hair-3); }
+.timeline + p { margin-top: var(--sp-5) !important; }
+.timeline li { position: relative; margin: 0; padding-bottom: var(--sp-5); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: calc(var(--sp-5) * -1); top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--s3); box-shadow: 0 0 0 4px var(--s1); }
+.timeline li:first-child::before { background: var(--lime); }
+.timeline time { display: block; font-size: 13px; color: var(--text-3); }
+.timeline h3 { margin: 2px 0 0; font-size: 16px; font-weight: 600; }
+
+/* Preline «Avatar group»: avatares apilados con anillo del color de la tarjeta */
+.avatar-group { display: flex; margin-bottom: var(--sp-4); }
+.avatar-group .avatar { width: 40px; height: 40px; font-size: 15px; box-shadow: 0 0 0 3px var(--s1); }
+.avatar-group .avatar + .avatar { margin-left: -10px; }
+.avatar-group .avatar:nth-child(3n + 1) { background: var(--pink); color: var(--pink-ink); }
+.avatar-group .avatar:nth-child(3n + 2) { background: var(--blue); color: var(--blue-ink); }
+.avatar-group .avatar:nth-child(3n) { background: var(--lime); color: var(--lime-ink); }
+.avatar-group .avatar.more { background: var(--s3); color: var(--text-2); font-family: var(--font-mono); font-size: 13px; }
+
+/* Uiverse.io «dots pulse» (adamgiebl): cinco puntos que laten en cadena */
+.search-pulse { display: grid; place-items: center; padding: var(--sp-6) 0; overflow: visible; }
+.dots-pulse { display: flex; align-items: center; gap: 12px; }
+.dots-pulse span { width: 16px; height: 16px; border-radius: 50%; background: var(--lime); animation: dot-pulse 1.5s ease-in-out infinite; }
+.dots-pulse span.pink { background: var(--pink); } .dots-pulse span.blue { background: var(--blue); }
+.dots-pulse span:nth-child(1) { animation-delay: -0.3s; } .dots-pulse span:nth-child(2) { animation-delay: -0.1s; }
+.dots-pulse span:nth-child(3) { animation-delay: 0.1s; } .dots-pulse span:nth-child(4) { animation-delay: 0.3s; } .dots-pulse span:nth-child(5) { animation-delay: 0.5s; }
+@keyframes dot-pulse { 0%, 100% { transform: scale(0.8); opacity: 0.55; } 50% { transform: scale(1.2); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .beam { display: none; } }

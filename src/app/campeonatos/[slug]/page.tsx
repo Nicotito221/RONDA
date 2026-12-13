@@ -186,25 +186,31 @@ export default async function Detalle({ params, searchParams }: { params: Promis
       <section className="card o-4">
         <h2>Inscriptos</h2>
         {t.participants.length === 0 ? <p className="muted">Todavía no hay inscriptos.</p> : (
-          <ul className="list-plain">
-            {t.participants.map((p, i) => <li key={i}>{p.alias} <span className="small muted">· nivel {p.level}</span></li>)}
-          </ul>
+          <>
+            {/* Avatares apilados, a partir de Preline «Avatar group» (MIT, github.com/htmlstreamofficial/preline) */}
+            <div className="avatar-group" aria-hidden="true">
+              {t.participants.slice(0, 6).map((p, i) => <span key={i} className="avatar">{p.alias.slice(0, 1).toUpperCase()}</span>)}
+              {t.participants.length > 6 && <span className="avatar more">+{t.participants.length - 6}</span>}
+            </div>
+            <ul className="list-plain">
+              {t.participants.map((p, i) => <li key={i}>{p.alias} <span className="small muted">· nivel {p.level}</span></li>)}
+            </ul>
+          </>
         )}
       </section>
       </aside>
       <div className="detail-main">
       <section className="card o-2">
         <h2>Fechas</h2>
-        <table>
-          <tbody>
-            <tr><th scope="row">Inscripción</th><td>{formatInZone(t.registration_opens_at, tz, { weekday: undefined })} → {formatInZone(t.registration_closes_at, tz, { weekday: undefined })}</td></tr>
-            <tr><th scope="row">Inicio</th><td>{formatInZone(t.starts_at, tz)}</td></tr>
-            <tr><th scope="row">Final previsto</th><td>{formatInZone(t.ends_at, tz)}</td></tr>
-            {t.round_windows.map((w) => (
-              <tr key={w.round}><th scope="row">{w.name}</th><td>{formatInZone(w.opens_at, tz)} – {formatInZone(w.closes_at, tz, { weekday: undefined, day: undefined, month: undefined })}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        {/* Línea de tiempo vertical, a partir de Flowbite «Timeline» (MIT, github.com/themesberg/flowbite) */}
+        <ol className="timeline">
+          <li><time>{formatInZone(t.registration_opens_at, tz, { weekday: undefined })} → {formatInZone(t.registration_closes_at, tz, { weekday: undefined })}</time><h3>Inscripción</h3></li>
+          <li><time>{formatInZone(t.starts_at, tz)}</time><h3>Inicio</h3></li>
+          {t.round_windows.map((w) => (
+            <li key={w.round}><time>{formatInZone(w.opens_at, tz)} – {formatInZone(w.closes_at, tz, { weekday: undefined, day: undefined, month: undefined })}</time><h3>{w.name}</h3></li>
+          ))}
+          <li><time>{formatInZone(t.ends_at, tz)}</time><h3>Final previsto</h3></li>
+        </ol>
         <p className="small muted" style={{ marginTop: "0.5rem" }}>Horarios en {tz.replace(/_/g, " ")} ({zoneLabel(t.starts_at, tz)}).</p>
       </section>
 
