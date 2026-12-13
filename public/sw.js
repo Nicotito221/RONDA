@@ -4,7 +4,7 @@
  * - Nunca se cachean /api, autenticación, medios, ni respuestas con datos personales.
  * - La PWA NO hace que una transmisión funcione sin conexión.
  */
-const VERSION = "ronda-v1";
+const VERSION = "ronda-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon.svg", "/icons/icon-192.png"];
 
