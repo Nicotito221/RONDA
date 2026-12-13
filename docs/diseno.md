@@ -86,3 +86,11 @@ Reemplaza a los sistemas anteriores; `globals.css` se reescribió entero (seccio
 - **Buscar**: opciones grandes `.choice` (radio oculto, `:has(input:checked)`).
 - **Ingresar** (demo): `.auth` en dos columnas en escritorio. **Cuenta**: `.profile-head` con avatar lima y accesos como filas.
 - **Movimiento**: pantallas entran con View Transitions (salida 150 ms, entrada 320 ms); tarjetas en cascada de 45 ms (`.stagger`, `.detail-main/aside`); hover sube 2 px; sin rebotes; nada se mueve con el scroll; `prefers-reduced-motion` apaga todo.
+
+## Rediseño 2 «Pista» (13-dic, reemplaza a «Escenario»)
+
+Hecho con las skills, no a ojo. Paleta intacta.
+
+- **taste-skill** (`start.mjs deal --page gaming --trade game`): tipografía Epilogue + JetBrains Mono, titulares 500 en minúscula de oración con tracking −3,5 %/−4,5 %; botones «pill» (primario lima con glifo ›, secundario tonal sin borde, nunca sombra); marca «arc»; radios soft 8/12/20; espacios 4…128. Barra superior opaca con filete y barra lima de 2 px bajo la página actual (sin vidrio ni píldora). Rótulos 13 px/500 sin mayúsculas espaciadas. Un solo botón lleno por vista (las acciones de fila son tonales). Momento repartido por `moments.mjs`: `liquid-type` en la frase del inicio (`src/components/LiquidType.tsx`, portado del kit, MIT). Movimiento solo en tres capas: entrada del encabezado (líneas 700 ms a 80 ms, luego bajada y botones 520 ms), el momento, y hover (botón 1 px, tarjeta 2 px, flecha 3 px, subrayado que se dibuja). Nada entra en cascada ni se mueve con el scroll.
+- **ui-ux-pro-max** (`--design-system`, entretenimiento en vivo): estilo «Vibrant & Block-based»: el cartel y la batalla destacada son dos bloques sólidos rosa/azul con el VS lima en la unión; fechas de la agenda como bloques de color. Contraste 4,5:1, objetivos de 44 px, salida de pantalla más rápida que la entrada, continuidad tarjeta → cartel.
+- Celular: barra inferior opaca a todo el ancho; `scroll-padding-bottom` para que nada quede tapado por ella.

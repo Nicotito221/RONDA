@@ -287,7 +287,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
           </p>
           <form action={attend}>
             <input type="hidden" name="id" value={v.public_id} />
-            <button className={`btn ${v.i_attend ? "secondary" : ""}`} type="submit" aria-pressed={v.i_attend}>
+            <button className={`btn ${v.i_attend || isParticipant ? "secondary" : ""}`} type="submit" aria-pressed={v.i_attend}>
               {v.i_attend ? "Ya no voy" : user ? "Voy a estar" : "Ingresá para confirmar"}
             </button>
           </form>

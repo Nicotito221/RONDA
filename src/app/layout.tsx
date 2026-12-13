@@ -2,15 +2,15 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import "./globals.css";
-import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
+import { Epilogue, JetBrains_Mono } from "next/font/google";
 import { NavList, TAB_ITEMS, TOP_ITEMS } from "@/components/shell/Nav";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { SubmitFeedback } from "@/components/SubmitFeedback";
 import { requestDb } from "@/lib/server/session";
 
-const display = Big_Shoulders({ subsets: ["latin"], variable: "--ff-display", display: "swap", axes: ["opsz"] });
-const body = Geist({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--ff-mono", display: "swap" });
+// Tipografía repartida por taste-skill (start.mjs deal, página gaming): Epilogue + JetBrains Mono.
+const sans = Epilogue({ subsets: ["latin"], variable: "--ff-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--ff-mono", display: "swap", weight: ["400", "500"] });
 
 const env = process.env.NEXT_PUBLIC_RONDA_ENV || "development";
 const envLabel = env === "production" ? null : env === "development" ? "Demo local" : env;
@@ -45,12 +45,12 @@ async function currentAlias(): Promise<string | null> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const alias = await currentAlias();
   return (
-    <html lang="es-AR" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="es-AR" data-buttons="pill" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip-link" href="#contenido">Saltar al contenido</a>
         <header className="appbar" style={{ viewTransitionName: "appbar" }}>
           <div className="appbar-in">
-            <Link className="brand" href="/" aria-label="RONDA, inicio">RONDA</Link>
+            <Link className="brand" href="/" aria-label="RONDA, inicio"><span className="mark" aria-hidden="true" />RONDA</Link>
             <NavList items={TOP_ITEMS} variant="top" label="Navegación principal" />
             <div className="appbar-end">
               {envLabel && <span className="env-badge" title="Todo el contenido es de prueba">{envLabel}</span>}
@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <footer className="site-foot">
           <div className="site-foot-in">
-            <span className="brand small-brand">RONDA</span>
+            <span className="brand small-brand"><span className="mark" aria-hidden="true" />RONDA</span>
             <nav aria-label="Enlaces secundarios">
               <Link href="/ranking">Ranking</Link>
               <Link href="/medios">Sala de prueba</Link>

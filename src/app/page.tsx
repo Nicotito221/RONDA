@@ -3,6 +3,7 @@ import { ViewTransition } from "react";
 import { requestDb } from "@/lib/server/session";
 import { formatInZone } from "@/lib/time";
 import { Icon } from "@/components/Icon";
+import { LiquidType } from "@/components/LiquidType";
 import { CommunitySlots } from "@/components/community/CommunitySlots";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +92,7 @@ export default async function Home() {
             </div>
           ))}
           <div className="hero-actions">
-            {profile ? <Link className="btn lg" href="/buscar">Buscar rival <span className="arrow" aria-hidden="true">→</span></Link> : <Link className="btn lg" href="/ingresar">Ingresar <span className="arrow" aria-hidden="true">→</span></Link>}
+            {profile ? <Link className="btn lg" href="/buscar">Buscar rival</Link> : <Link className="btn lg" href="/ingresar">Ingresar</Link>}
             <Link className="btn lg secondary" href="/campeonatos">Ver campeonatos</Link>
           </div>
         </div>
@@ -125,6 +126,11 @@ export default async function Home() {
             </div>
           )}
         </aside>
+      </section>
+
+      <section className="statement" aria-label="Cómo es una ronda">
+        <LiquidType>Rimá en vivo. <span className="hl">Ganá la ronda.</span></LiquidType>
+        <p>Dos MCs del mismo nivel, un enlace público para convocar y un público que vota. Nada de espectadores de relleno.</p>
       </section>
 
       <div className="bento">
