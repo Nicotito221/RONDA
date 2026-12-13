@@ -11,21 +11,46 @@ const items = [
   { href: "/cuenta", label: "Cuenta", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0" },
 ];
 
-export function BottomNav() {
+const more = [
+  { href: "/ranking", label: "Ranking" },
+  { href: "/medios", label: "Sala de prueba" },
+  { href: "/legal", label: "Reglas y políticas" },
+];
+
+/**
+ * Navegación principal. En celular es la barra flotante de abajo; desde 768 px
+ * pasa a ser un riel lateral y desde 1100 px un panel lateral completo con la
+ * marca, la acción principal y enlaces secundarios.
+ */
+export function BottomNav({ envLabel }: { envLabel?: string | null }) {
   const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
     <nav className="bottom-nav" aria-label="Navegación principal">
-      {items.map((it) => {
-        const active = it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);
-        return (
-          <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d={it.icon} />
-            </svg>
-            {it.label}
-          </Link>
-        );
-      })}
+      <Link className="brand side-only" href="/" aria-label="RONDA, inicio">RONDA</Link>
+      <div className="nav-items">
+        {items.map((it) => {
+          const active = isActive(it.href);
+          return (
+            <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={it.icon} />
+              </svg>
+              <span>{it.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="side-more side-only">
+        <p className="side-label">Más</p>
+        {more.map((it) => (
+          <Link key={it.href} href={it.href} aria-current={isActive(it.href) ? "page" : undefined}>{it.label}</Link>
+        ))}
+      </div>
+      <div className="side-foot side-only">
+        <Link className="btn block" href="/buscar">Buscar rival</Link>
+        {envLabel && <span className="env-badge" title="Todo el contenido es de prueba">{envLabel}</span>}
+      </div>
     </nav>
   );
 }

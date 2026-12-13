@@ -165,7 +165,9 @@ export default async function Detalle({ params, searchParams }: { params: Promis
         </section>
       )}
 
-      {!br?.draw && <section className="card accent">
+      <div className="detail">
+      <aside className="detail-aside">
+      {!br?.draw && <section className="card accent o-1">
         <p className="eyebrow">Cupos</p>
         <p style={{ fontSize: "1.4rem", margin: 0 }}><strong>{t.seats_taken}</strong> de {t.size} plazas ocupadas</p>
         <div className="seats" role="img" aria-label={`${t.seats_taken} de ${t.size}`}><span style={{ width: `${Math.min(100, (t.seats_taken / t.size) * 100)}%` }} /></div>
@@ -181,8 +183,17 @@ export default async function Detalle({ params, searchParams }: { params: Promis
           </form>
         )}
       </section>}
-
-      <section className="card">
+      <section className="card o-4">
+        <h2>Inscriptos</h2>
+        {t.participants.length === 0 ? <p className="muted">Todavía no hay inscriptos.</p> : (
+          <ul className="list-plain">
+            {t.participants.map((p, i) => <li key={i}>{p.alias} <span className="small muted">· nivel {p.level}</span></li>)}
+          </ul>
+        )}
+      </section>
+      </aside>
+      <div className="detail-main">
+      <section className="card o-2">
         <h2>Fechas</h2>
         <table>
           <tbody>
@@ -197,7 +208,7 @@ export default async function Detalle({ params, searchParams }: { params: Promis
         <p className="small muted" style={{ marginTop: "0.5rem" }}>Horarios en {tz.replace(/_/g, " ")} ({zoneLabel(t.starts_at, tz)}).</p>
       </section>
 
-      <section className="card">
+      <section className="card o-3">
         <h2>Formato y reglas</h2>
         {t.description && <p>{t.description}</p>}
         <ul>
@@ -228,14 +239,8 @@ export default async function Detalle({ params, searchParams }: { params: Promis
         <p className="small muted">Organiza: {t.organizer_name}</p>
       </section>
 
-      <section className="card">
-        <h2>Inscriptos</h2>
-        {t.participants.length === 0 ? <p className="muted">Todavía no hay inscriptos.</p> : (
-          <ul className="list-plain">
-            {t.participants.map((p, i) => <li key={i}>{p.alias} <span className="small muted">· nivel {p.level}</span></li>)}
-          </ul>
-        )}
-      </section>
+      </div>
+      </div>
     </>
   );
 }

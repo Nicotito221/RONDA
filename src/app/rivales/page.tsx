@@ -86,32 +86,9 @@ export default async function Rivales({ searchParams }: { searchParams: Promise<
       {msg && <div className="notice error" role="alert">{msg}</div>}
       {sp.ok && <div className="notice ok" role="status">Desafío enviado. Tiene 24 horas para responder.</div>}
 
-      {received.length > 0 && (
-        <section className="card accent" aria-labelledby="recibidos">
-          <h2 id="recibidos"><span className="badge-dot" aria-hidden="true" />Te desafiaron</h2>
-          <ul className="list-plain">
-            {received.map((c) => (
-              <li key={c.id} className="artist">
-                <div className="row">
-                  <span className="avatar" aria-hidden="true">{initial(c.rival_alias)}</span>
-                  <div>
-                    <strong>{c.rival_alias}</strong>
-                    <div className="small muted">Nivel {c.rival_level} · batalla {c.visibility}</div>
-                  </div>
-                </div>
-                <div className="row">
-                  <form action={respond}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="accept" value="1" />
-                    <button className="btn" type="submit">Aceptar</button></form>
-                  <form action={respond}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="accept" value="0" />
-                    <button className="btn secondary" type="submit">Rechazar</button></form>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <form className="card" role="search" aria-label="Buscar artistas">
+      <div className="detail left">
+      <aside className="detail-aside">
+      <form className="card o-2" role="search" aria-label="Buscar artistas">
         <div className="field">
           <label htmlFor="q">Buscar por nombre</label>
           <input id="q" name="q" type="text" defaultValue={sp.q ?? ""} placeholder="Ej.: Tano" />
@@ -135,7 +112,47 @@ export default async function Rivales({ searchParams }: { searchParams: Promise<
         <button className="btn secondary" type="submit">Buscar</button>
       </form>
 
-      <section aria-labelledby="resultados">
+      {sent.length > 0 && (
+        <section className="card o-4" aria-labelledby="enviados">
+          <h2 id="enviados">Desafíos enviados</h2>
+          <ul className="list-plain">
+            {sent.map((c) => (
+              <li key={c.id} className="artist">
+                <span>A <strong>{c.rival_alias}</strong> · vence {new Date(c.expires_at).toLocaleString("es-AR", { timeZone: me.time_zone, hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}</span>
+                <form action={withdraw}><input type="hidden" name="id" value={c.id} /><button className="btn secondary" type="submit">Retirar</button></form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      </aside>
+      <div className="detail-main">
+      {received.length > 0 && (
+        <section className="card accent o-1" aria-labelledby="recibidos">
+          <h2 id="recibidos"><span className="badge-dot" aria-hidden="true" />Te desafiaron</h2>
+          <ul className="list-plain">
+            {received.map((c) => (
+              <li key={c.id} className="artist">
+                <div className="row">
+                  <span className="avatar" aria-hidden="true">{initial(c.rival_alias)}</span>
+                  <div>
+                    <strong>{c.rival_alias}</strong>
+                    <div className="small muted">Nivel {c.rival_level} · batalla {c.visibility}</div>
+                  </div>
+                </div>
+                <div className="row">
+                  <form action={respond}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="accept" value="1" />
+                    <button className="btn" type="submit">Aceptar</button></form>
+                  <form action={respond}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="accept" value="0" />
+                    <button className="btn secondary" type="submit">Rechazar</button></form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="o-3" aria-labelledby="resultados">
         <h2 id="resultados" className="sr-only">Resultados</h2>
         {artists.length === 0 ? (
           <div className="card"><p className="muted">No encontramos artistas con esos filtros.</p></div>
@@ -172,19 +189,8 @@ export default async function Rivales({ searchParams }: { searchParams: Promise<
         )}
       </section>
 
-      {sent.length > 0 && (
-        <section className="card" aria-labelledby="enviados">
-          <h2 id="enviados">Desafíos enviados</h2>
-          <ul className="list-plain">
-            {sent.map((c) => (
-              <li key={c.id} className="artist">
-                <span>A <strong>{c.rival_alias}</strong> · vence {new Date(c.expires_at).toLocaleString("es-AR", { timeZone: me.time_zone, hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}</span>
-                <form action={withdraw}><input type="hidden" name="id" value={c.id} /><button className="btn secondary" type="submit">Retirar</button></form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      </div>
+      </div>
       <p className="small muted"><Link href="/agenda">Ver mis batallas en la agenda</Link></p>
     </>
   );

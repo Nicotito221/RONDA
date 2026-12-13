@@ -185,6 +185,8 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
     <>
       {msg && <div className="notice error" role="alert">{msg}</div>}
       {reporte === "enviado" && <div className="notice ok" role="status">Reporte enviado. Lo revisa el equipo de moderación.</div>}
+      <div className="encounter">
+      <div className="encounter-stage">
       <section className="poster" aria-labelledby="titulo">
         <div className="poster-tags">
           <span className="pill">Batalla {v.kind === "campeonato" ? "de campeonato" : "casual"}</span>
@@ -218,7 +220,8 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
         )}
         {v.status === "cancelada" && v.cancelled_reason && <p className="small muted" style={{ textAlign: "center" }}>Motivo: {v.cancelled_reason}</p>}
       </section>
-
+      </div>
+      <div className="encounter-body">
       {live?.result && <ResultBanner result={live.result} aliases={aliases} />}
       {champ && <ChampionshipPanel info={champ} publicId={v.public_id} status={v.status} aliases={aliases} isParticipant={isParticipant} voteClosed={voteClosed} tz={viewerTz} />}
 
@@ -303,6 +306,8 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
       {user && <ReportForm battle={v.public_id} back={`/b/${v.public_id}`} label="Reportar esta batalla" />}
       {v.status === "programacion_pendiente" || v.status === "rival_confirmado" ? <AutoRefresh seconds={10} /> : null}
       {["preparacion_inmediata", "preparacion", "check_in"].includes(v.status) || (v.status === "programada" && open) || (v.status === "evaluacion" && voteClosed) ? <AutoRefresh seconds={3} /> : null}
+      </div>
+      </div>
     </>
   );
 }

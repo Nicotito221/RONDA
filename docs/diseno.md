@@ -30,7 +30,7 @@ Cada color tiene su versión translúcida (`--lime-a`, `--pink-a`…) para fondo
 - Tarjetas (`.card`): gradiente `#1a1a1f → #151519`, borde blanco 6 %, radio 20 px, sombra suave. `.accent` = borde lima.
 - Portada (`.hero`) y cartel del encuentro (`.poster`): radio 26 px con brillos radiales; en el cartel, rosa a la izquierda y azul a la derecha.
 - Botones: píldora lima con resplandor; secundario en `--panel-2`; peligro con contorno rojo.
-- Navegación: barra flotante redondeada en celular, panel lateral en escritorio; activo en lima translúcido.
+- Navegación: barra flotante redondeada en celular; riel lateral de íconos desde 768 px; desde 1100 px panel lateral completo con marca, «Buscar rival», enlaces secundarios (Ranking, Sala de prueba, Reglas) y la marca de demo. Activo en lima translúcido con barra lima al borde.
 - Listas navegables (`.link-row`): ícono en caja, título, detalle y flecha. Estados vacíos (`.empty-state`) con ícono.
 - Pestañas: segmentadas en píldora, activa en lima.
 
@@ -42,11 +42,20 @@ Archivo: https://www.figma.com/design/DoIBz4wHNi43ScP9llwrMt (Fundamentos, Compo
 Titulares en Big Shoulders Black en mayúsculas, marca «RONDA» con punto lima, estados: en vivo rosa,
 programada azul, abierto lima. Avatares oscuros con anillo del color de su esquina.
 
+## Escritorio (desde 1100 px)
+
+- Contenido hasta 1240 px de ancho, centrado a la derecha del panel lateral.
+- Inicio: portada en dos columnas (titular a la izquierda, tarjeta «Hoy en RONDA» con conteos reales y los tres pasos a la derecha); «En vivo» y «Próximas» lado a lado; campeonatos en grilla (`.card-grid`); `.pair` para dos tarjetas parejas.
+- Encuentro `/b/<id>`: el cartel queda fijo a la izquierda (`.encounter-stage`) y las acciones a la derecha (`.encounter-body`).
+- Detalle en dos columnas con `.detail`, `.detail-main` y `.detail-aside` (campeonato, ranking; `.detail.left` pone el panel a la izquierda, como los filtros de Rivales). En celular los envoltorios no existen (`display: contents`) y el orden lo marcan las clases `.o-1` a `.o-5`.
+
 ## Movimiento
 
-- Al entrar a cada pantalla: el titular se revela y los bloques suben en cascada (una sola vez).
+- Al entrar a cada pantalla: el titular se revela y los bloques suben en cascada (una sola vez). En el inicio el titular sube línea por línea desde una máscara (700 ms, 80 ms entre líneas) y después llegan el texto y los botones.
+- Nada se mueve por hacer scroll (salvo la barra superior que se vuelve sólida) y nada rebota: curvas `--ease` y `--ease-enter`, sin pasarse de la marca.
+- Botones: suben 1 px al pasar el puntero y se hunden 1 px (escala 0,985) al apretar. Tarjetas con enlace: suben 2 px. Solo con mouse (`hover: hover`).
 - Cambio de pantalla con transición suave (View Transitions de React/Next; si el navegador no la soporta, no pasa nada).
-- Cartel del encuentro: los MCs entran desde sus esquinas, el «VS» aparece con rebote y late; los brillos se mueven lento; cada dígito de la cuenta regresiva entra al cambiar.
+- Cartel del encuentro: los MCs entran desde sus esquinas, el «VS» aparece y late; los brillos se mueven lento; cada dígito de la cuenta regresiva entra al cambiar.
 - «En vivo» late; las barras de cupo se llenan; botones y tarjetas responden al tocar o pasar el mouse.
 - La barra superior se vuelve sólida al hacer scroll (scroll-driven animations).
 - Todo se desactiva con `prefers-reduced-motion`.

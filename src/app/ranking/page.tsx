@@ -28,7 +28,9 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
         <Link href="/ranking" aria-current={level === null ? "page" : undefined}>Todos</Link>
         {BANDS.map((b) => <Link key={b.level} href={`/ranking?nivel=${b.level}`} aria-current={level === b.level ? "page" : undefined}>Nivel {b.level}</Link>)}
       </nav>
-      <section className="card">
+      <div className="detail">
+      <div className="detail-main">
+      <section className="card o-1">
         {rows.length === 0 ? <p className="muted">No hay artistas en este nivel todavía.</p> : (
           <ol className="list-plain">
             {rows.map((r, i) => (
@@ -46,7 +48,9 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
           </ol>
         )}
       </section>
-      <section className="card">
+      </div>
+      <aside className="detail-aside">
+      <section className="card o-2">
         <h2>Niveles publicados</h2>
         <table className="rubric-table small">
           <thead><tr><th scope="col">Nivel</th><th scope="col">Puntuación</th></tr></thead>
@@ -54,6 +58,8 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
         </table>
         <p className="small muted">Cuentas nuevas: nivel provisional hasta 5 resultados oficiales (K = 48; después K = 32). Cada cambio queda registrado con el valor anterior y el nuevo.</p>
       </section>
+      </aside>
+      </div>
     </>
   );
 }

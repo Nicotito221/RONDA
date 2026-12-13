@@ -9,6 +9,7 @@ const display = Big_Shoulders({ subsets: ["latin"], variable: "--ff-display", di
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--ff-body", display: "swap", axes: ["wdth"] });
 
 const env = process.env.NEXT_PUBLIC_RONDA_ENV || "development";
+const envLabel = env === "production" ? null : env === "development" ? "Demo local" : env;
 
 export const metadata: Metadata = {
   title: { default: "RONDA · Batallas de freestyle", template: "%s · RONDA" },
@@ -36,13 +37,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a className="brand" href="/" aria-label="RONDA, inicio">
               RONDA
             </a>
-            {env !== "production" && (
+            {envLabel && (
               <span className="env-badge" title="Todo el contenido es de prueba">
-                {env === "development" ? "Demo local" : env}
+                {envLabel}
               </span>
             )}
           </header>
-          <BottomNav />
+          <BottomNav envLabel={envLabel} />
           <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
         </div>
         <ServiceWorkerRegister />

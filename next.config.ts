@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // El indicador de desarrollo tapaba el pie de la navegación lateral.
+  devIndicators: false,
   // PGlite carga su WebAssembly desde node_modules: no se empaqueta.
   serverExternalPackages: ["@electric-sql/pglite"],
   async headers() {

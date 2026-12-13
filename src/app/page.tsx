@@ -63,32 +63,50 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero">
-        <h1>
-          Rivales de tu nivel. <em>Público real.</em>
-        </h1>
-        <p className="hero-lead">
-          {profile
-            ? `Hola, ${profile.alias}. Estás en nivel ${profile.level}${profile.provisional ? " (provisional)" : ""}: te mostramos rivales parejos y batallas para ver.`
-            : "Entrá con una cuenta de prueba para usar la demo."}
-        </p>
-        {profile && !profile.onboarded && (
-          <div className="notice warn">Te falta completar tu perfil. <Link href="/bienvenida">Completarlo ahora</Link></div>
-        )}
-        {todo > 0 && (
-          <div className="notice ok"><span className="badge-dot" aria-hidden="true" />Tenés {todo} {todo === 1 ? "batalla que necesita" : "batallas que necesitan"} tu respuesta. <Link href="/agenda">Ir a la agenda</Link></div>
-        )}
-        {next.filter((n) => n.battle).map((n) => (
-          <div key={n.battle!.public_id} className="notice ok">
-            <strong>Tu próximo cruce:</strong> vs {n.rival} en {n.tournament}. <Link href={`/b/${n.battle!.public_id}`}>Ir al cruce</Link>
+      <section className="hero home-hero">
+        <div className="hero-copy">
+          <p className="kicker">Freestyle en vivo · Argentina</p>
+          <h1>
+            <span className="line"><span>Rivales de tu nivel.</span></span>
+            <span className="line"><span>Público real.</span></span>
+          </h1>
+          <p className="hero-lead">
+            {profile
+              ? `Hola, ${profile.alias}. Estás en nivel ${profile.level}${profile.provisional ? " (provisional)" : ""}: te mostramos rivales parejos y batallas para ver.`
+              : "Entrá con una cuenta de prueba para usar la demo."}
+          </p>
+          {profile && !profile.onboarded && (
+            <div className="notice warn">Te falta completar tu perfil. <Link href="/bienvenida">Completarlo ahora</Link></div>
+          )}
+          {todo > 0 && (
+            <div className="notice ok"><span className="badge-dot" aria-hidden="true" />Tenés {todo} {todo === 1 ? "batalla que necesita" : "batallas que necesitan"} tu respuesta. <Link href="/agenda">Ir a la agenda</Link></div>
+          )}
+          {next.filter((n) => n.battle).map((n) => (
+            <div key={n.battle!.public_id} className="notice ok">
+              <strong>Tu próximo cruce:</strong> vs {n.rival} en {n.tournament}. <Link href={`/b/${n.battle!.public_id}`}>Ir al cruce</Link>
+            </div>
+          ))}
+          <div className="hero-actions">
+            {profile ? <Link className="btn" href="/buscar">Buscar rival</Link> : <Link className="btn" href="/ingresar">Ingresar</Link>}
+            <Link className="btn secondary" href="/campeonatos">Ver campeonatos</Link>
           </div>
-        ))}
-        <div className="hero-actions">
-          {profile ? <Link className="btn" href="/buscar">Buscar rival</Link> : <Link className="btn" href="/ingresar">Ingresar</Link>}
-          <Link className="btn secondary" href="/campeonatos">Ver campeonatos</Link>
         </div>
+        <aside className="hero-side" aria-label="Hoy en RONDA">
+          <p className="side-title">Hoy en RONDA</p>
+          <dl className="tally">
+            <div className={feed.live.length > 0 ? "on" : undefined}><dt>En vivo</dt><dd>{feed.live.length}</dd></div>
+            <div><dt>Programadas</dt><dd>{feed.upcoming.length}</dd></div>
+            <div><dt>Torneos</dt><dd>{open.length}</dd></div>
+          </dl>
+          <ol className="steps">
+            <li><span>1</span><div><strong>Buscá rival</strong><p>Te cruzamos al azar con alguien de tu nivel.</p></div></li>
+            <li><span>2</span><div><strong>Batallá ahora o programá</strong><p>Cada encuentro tiene su enlace público para convocar.</p></div></li>
+            <li><span>3</span><div><strong>Subí en el ranking</strong><p>Ganá cruces y avanzá en la llave de los campeonatos.</p></div></li>
+          </ol>
+        </aside>
       </section>
 
+      <div className="home-grid">
       <section className="page-section" aria-labelledby="en-vivo">
         <div className="section-head"><h2 id="en-vivo">En vivo ahora</h2></div>
         {feed.live.length === 0 ? (
@@ -127,7 +145,7 @@ export default async function Home() {
         )}
       </section>
 
-      <section className="page-section" aria-labelledby="abiertos">
+      <section className="page-section span-all" aria-labelledby="abiertos">
         <div className="section-head"><h2 id="abiertos">Campeonatos abiertos</h2><Link href="/campeonatos">Ver todos</Link></div>
         {open.length === 0 ? (
           <div className="card empty-state">
@@ -135,7 +153,7 @@ export default async function Home() {
             <p>No hay inscripciones abiertas ahora.</p>
           </div>
         ) : (
-          open.slice(0, 3).map((t) => {
+          <div className="card-grid">{open.slice(0, 3).map((t) => {
             const full = t.seats_taken >= t.size;
             return (
               <article key={t.slug} className="card t-card">
@@ -150,12 +168,13 @@ export default async function Home() {
                 </div>
               </article>
             );
-          })
+          })}</div>
         )}
       </section>
 
-      <section className="page-section" aria-labelledby="buscar">
+      <section className="page-section span-all" aria-labelledby="buscar">
         <div className="section-head"><h2 id="buscar">Buscar rival por nivel</h2></div>
+        <div className="pair">
         <div className="card empty-state">
           <span className="ico"><Icon name="search" /></span>
           <div>
@@ -164,7 +183,9 @@ export default async function Home() {
           </div>
         </div>
         <div className="card"><h3 style={{ marginTop: 0 }}>Franjas de comunidad</h3><CommunitySlots db={db} timeZone={tz} /></div>
+        </div>
       </section>
+      </div>
     </>
   );
 }
