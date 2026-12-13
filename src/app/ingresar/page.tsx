@@ -44,22 +44,29 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
   if (config.backend === "demo") {
     const users = await serviceDb().rpc<DemoUser[]>("demo_list_users");
     return (
-      <>
-        <h1>Ingresar</h1>
-        <div className="notice warn">
+      <div className="auth">
+        <section className="auth-intro">
+          <p className="kicker"><span className="dot" />Demo local</p>
+          <h1>Entrá a la ronda.</h1>
+          <p className="lead">Elegí con qué MC querés probar. Cada cuenta tiene su nivel, su agenda y sus rivales.</p>
+          <div className="notice warn">
           <strong>Demo local.</strong> Elegí una cuenta de prueba. Para probar entre dos personas, abrí otra ventana privada o
           un segundo navegador y elegí otra cuenta.
         </div>
-        {error && <div className="notice error" role="alert">No pudimos ingresar con esa cuenta.</div>}
-        <form action={demoLogin} className="users">
+          {error && <div className="notice error" role="alert">No pudimos ingresar con esa cuenta.</div>}
+        </section>
+        <section className="card auth-card">
+          <h2>Cuentas de prueba</h2>
+          <form action={demoLogin} className="users">
           <input type="hidden" name="next" value={safeNext(next)} />
           {users.length === 0 && <p className="muted">No hay cuentas de prueba cargadas.</p>}
           {users.map((u) => (
             <button key={u.id} className="user-btn" type="submit" name="userId" value={u.id}>
-              <span>
+              <span className="avatar sm" aria-hidden="true">{u.alias.slice(0, 1).toUpperCase()}</span>
+              <span className="user-id">
                 <strong>{u.alias}</strong>
                 <br />
-                <span className="small muted">{u.time_zone.replace(/_/g, " ")}</span>
+                <span className="small muted">{(u.time_zone.split("/").pop() ?? u.time_zone).replace(/_/g, " ")}</span>
               </span>
               <span className="row">
                 {u.roles.map((r) => (
@@ -70,7 +77,8 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
             </button>
           ))}
         </form>
-      </>
+        </section>
+      </div>
     );
   }
 

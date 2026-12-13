@@ -71,3 +71,18 @@ Dirección elegida con ui-ux-pro-max para una app de entretenimiento en vivo: mo
 - Envío de formularios: el botón que envía muestra un indicador (`aria-busy`) hasta que la pantalla cambia (`SubmitFeedback`).
 - Contraste: el texto de ejemplo en campos pasó a `#8b8690` (4,5:1 sobre `--panel-2`).
 - Movimiento: tokens `--dur-in` 220 ms, `--dur-out` 140 ms, `--dur-press` 90 ms; cascada de 45 ms entre bloques.
+
+## Rediseño desde cero «Escenario» (13-dic)
+
+Reemplaza a los sistemas anteriores; `globals.css` se reescribió entero (secciones numeradas 1–20).
+
+- **Estructura**: barra superior de vidrio (`.appbar`) con menú en píldora e indicador que se desliza (`src/components/shell/Nav.tsx`, ≥900 px); en celular, menú inferior flotante (`.tabbar`) con el mismo indicador. Ya no existe `BottomNav`.
+- **Fuentes**: Big Shoulders (titulares), Geist (texto), Geist Mono (etiquetas y datos).
+- **Encabezado de pantalla**: `.page-head` con `.kicker` (punto lima), `h1` y `.lead`; acciones a la derecha en escritorio.
+- **Inicio**: titular que sube línea por línea, batalla destacada (cartel), grilla en bloques `.bento` (span-2/3/4/6).
+- **Encuentro**: el cartel de la tarjeta se transforma en el cartel de `/b/<id>` (`<ViewTransition name="battle-<id>" share="morph">`). Nombres con tamaño por contenedor (`cqi`).
+- **Campeonatos**: `.t-card` en `.card-grid.stagger`; filtros en `.filter-bar`.
+- **Agenda**: filas con `.date-chip` (día/mes, borde rosa si te toca responder, azul si está programada).
+- **Buscar**: opciones grandes `.choice` (radio oculto, `:has(input:checked)`).
+- **Ingresar** (demo): `.auth` en dos columnas en escritorio. **Cuenta**: `.profile-head` con avatar lima y accesos como filas.
+- **Movimiento**: pantallas entran con View Transitions (salida 150 ms, entrada 320 ms); tarjetas en cascada de 45 ms (`.stagger`, `.detail-main/aside`); hover sube 2 px; sin rebotes; nada se mueve con el scroll; `prefers-reduced-motion` apaga todo.

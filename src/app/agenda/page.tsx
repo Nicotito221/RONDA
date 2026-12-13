@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { requireProfile } from "@/lib/server/guards";
 import { formatInZone, zoneLabel } from "@/lib/time";
 
@@ -42,25 +43,48 @@ export default async function Agenda() {
   const pending = items.filter((i) => i.status === "programacion_pendiente" && !i.awaiting_me);
   const closed = items.filter((i) => ["cancelada", "finalizada", "sin_resultado"].includes(i.status));
 
-  const Row = ({ i }: { i: Item }) => (
-    <li className="artist">
-      <div>
-        <Link href={`/b/${i.public_id}`}><strong>vs {i.rival_alias}</strong></Link>
-        <div className="small muted">
-          {i.scheduled_start_at ? `${formatInZone(i.scheduled_start_at, me.time_zone)} (${zoneLabel(i.scheduled_start_at, me.time_zone)}) · ${i.duration_minutes} min` : "Sin horario confirmado"}
-          {" · "}{i.visibility}
-        </div>
-      </div>
-      <span className={`pill ${i.awaiting_me || i.my_choice_needed ? "pink" : i.status === "programada" ? "blue" : ""}`}>
-        {i.awaiting_me ? "Te toca responder" : i.my_choice_needed ? "Te toca elegir" : LABEL[i.status] ?? i.status}
-      </span>
-    </li>
-  );
+  const dateParts = (iso: string) => {
+    const d = new Date(iso);
+    const day = new Intl.DateTimeFormat("es-AR", { day: "numeric", timeZone: me.time_zone }).format(d);
+    const mon = new Intl.DateTimeFormat("es-AR", { month: "short", timeZone: me.time_zone }).format(d).replace(".", "");
+    return { day, mon };
+  };
+
+  const Row = ({ i }: { i: Item }) => {
+    const tone = i.awaiting_me || i.my_choice_needed ? "pink" : i.status === "programada" ? "blue" : "";
+    const dp = i.scheduled_start_at ? dateParts(i.scheduled_start_at) : null;
+    return (
+      <li>
+        <Link className={`link-row agenda-row ${tone}`} href={`/b/${i.public_id}`}>
+          <span className="date-chip" aria-hidden="true">
+            {dp ? <><strong>{dp.day}</strong><span>{dp.mon}</span></> : <><strong>?</strong><span>fecha</span></>}
+          </span>
+          <span className="body">
+            <strong>vs {i.rival_alias}</strong>
+            <span className="small muted">
+              {i.scheduled_start_at ? `${formatInZone(i.scheduled_start_at, me.time_zone)} (${zoneLabel(i.scheduled_start_at, me.time_zone)}) · ${i.duration_minutes} min` : "Sin horario confirmado"}
+              {" · "}{i.visibility === "publica" ? "pública" : i.visibility === "privada" ? "privada" : i.visibility}
+            </span>
+          </span>
+          <span className={`pill ${tone}`}>
+            {i.awaiting_me ? "Te toca responder" : i.my_choice_needed ? "Te toca elegir" : LABEL[i.status] ?? i.status}
+          </span>
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <>
-      <h1>Agenda</h1>
-      <p className="muted">Horarios en tu zona: {me.time_zone.replace(/_/g, " ")}.</p>
+      <header className="page-head">
+        <div>
+          <p className="kicker"><span className="dot" />Tu semana</p>
+          <h1>Agenda</h1>
+          <p className="lead">Horarios en tu zona: {me.time_zone.replace(/_/g, " ")}.</p>
+        </div>
+      </header>
+      <div className="detail">
+      <div className="detail-main">
 
       {needsMe.length > 0 && (
         <section className="card accent" aria-labelledby="pendientes">
@@ -72,7 +96,10 @@ export default async function Agenda() {
       <section className="card" aria-labelledby="proximas">
         <h2 id="proximas">Próximas batallas</h2>
         {upcoming.length === 0 ? (
-          <p className="muted">No tenés batallas programadas. <Link href="/rivales">Desafiá a alguien</Link>.</p>
+          <div className="empty-state">
+            <span className="ico"><Icon name="calendar" /></span>
+            <div><p className="muted" style={{ margin: 0 }}>No tenés batallas programadas. <Link href="/rivales">Desafiá a alguien</Link>.</p></div>
+          </div>
         ) : (
           <ul className="list-plain">{upcoming.map((i) => <Row key={i.public_id} i={i} />)}</ul>
         )}
@@ -85,6 +112,14 @@ export default async function Agenda() {
         </section>
       )}
 
+      {closed.length > 0 && (
+        <details className="card">
+          <summary>Recientes cerradas ({closed.length})</summary>
+          <ul className="list-plain">{closed.map((i) => <Row key={i.public_id} i={i} />)}</ul>
+        </details>
+      )}
+      </div>
+      <aside className="detail-aside">
       <section className="card" aria-labelledby="torneos">
         <h2 id="torneos">Mis campeonatos</h2>
         {regs.length === 0 ? (
@@ -105,13 +140,8 @@ export default async function Agenda() {
           </ul>
         )}
       </section>
-
-      {closed.length > 0 && (
-        <details className="card">
-          <summary>Recientes cerradas ({closed.length})</summary>
-          <ul className="list-plain">{closed.map((i) => <Row key={i.public_id} i={i} />)}</ul>
-        </details>
-      )}
+      </aside>
+      </div>
     </>
   );
 }

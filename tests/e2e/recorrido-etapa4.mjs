@@ -27,7 +27,7 @@ const ok = (name) => console.log(`✓ ${name}`);
 const shot = async (page, name) => {
   if (!SHOTS) return;
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: "disabled", style: ".bottom-nav,.topbar{position:static!important}" });
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: "disabled", style: ".tabbar,.appbar{position:static!important}" });
 };
 async function login(alias) {
   const ctx = await browser.newContext(phone);

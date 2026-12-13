@@ -25,7 +25,7 @@ const phone = {
 };
 const ok = (name) => console.log(`✓ ${name}`);
 const shot = async (page, name, full = true) => {
-  if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full, animations: "disabled", style: ".bottom-nav,.topbar{position:static!important}" }); }
+  if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full, animations: "disabled", style: ".tabbar,.appbar{position:static!important}" }); }
 };
 
 async function login(ctx, alias) {

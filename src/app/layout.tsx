@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { ViewTransition } from "react";
 import "./globals.css";
-import { Big_Shoulders, Instrument_Sans } from "next/font/google";
-import { BottomNav } from "@/components/BottomNav";
+import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
+import { NavList, TAB_ITEMS, TOP_ITEMS } from "@/components/shell/Nav";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { SubmitFeedback } from "@/components/SubmitFeedback";
+import { requestDb } from "@/lib/server/session";
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--ff-display", display: "swap", axes: ["opsz"] });
-const body = Instrument_Sans({ subsets: ["latin"], variable: "--ff-body", display: "swap", axes: ["wdth"] });
+const body = Geist({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--ff-mono", display: "swap" });
 
 const env = process.env.NEXT_PUBLIC_RONDA_ENV || "development";
 const envLabel = env === "production" ? null : env === "development" ? "Demo local" : env;
@@ -28,25 +31,62 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function currentAlias(): Promise<string | null> {
+  try {
+    const { db, user } = await requestDb();
+    if (!user) return null;
+    const p = await db.rpc<{ alias: string } | null>("my_profile");
+    return p?.alias ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const alias = await currentAlias();
   return (
-    <html lang="es-AR" className={`${display.variable} ${body.variable}`}>
+    <html lang="es-AR" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
         <a className="skip-link" href="#contenido">Saltar al contenido</a>
-        <div className="shell">
-          <header className="topbar">
-            <a className="brand" href="/" aria-label="RONDA, inicio">
-              RONDA
-            </a>
-            {envLabel && (
-              <span className="env-badge" title="Todo el contenido es de prueba">
-                {envLabel}
-              </span>
-            )}
-          </header>
-          <BottomNav envLabel={envLabel} />
-          <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
+        <header className="appbar" style={{ viewTransitionName: "appbar" }}>
+          <div className="appbar-in">
+            <Link className="brand" href="/" aria-label="RONDA, inicio">RONDA</Link>
+            <NavList items={TOP_ITEMS} variant="top" label="Navegación principal" />
+            <div className="appbar-end">
+              {envLabel && <span className="env-badge" title="Todo el contenido es de prueba">{envLabel}</span>}
+              {alias ? (
+                <>
+                  <Link className="btn sm only-wide" href="/buscar">Buscar rival</Link>
+                  <Link className="me" href="/cuenta" aria-label={`Tu cuenta: ${alias}`}>
+                    <span className="me-avatar" aria-hidden="true">{alias.slice(0, 1).toUpperCase()}</span>
+                    <span className="me-name only-wide">{alias}</span>
+                  </Link>
+                </>
+              ) : (
+                <Link className="btn sm" href="/ingresar">Ingresar</Link>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
+
+        <footer className="site-foot">
+          <div className="site-foot-in">
+            <span className="brand small-brand">RONDA</span>
+            <nav aria-label="Enlaces secundarios">
+              <Link href="/ranking">Ranking</Link>
+              <Link href="/medios">Sala de prueba</Link>
+              <Link href="/legal">Reglas y políticas</Link>
+            </nav>
+            <span className="foot-note">Batallas de freestyle en vivo · +18</span>
+          </div>
+        </footer>
+
+        <div className="tabbar" style={{ viewTransitionName: "tabbar" }}>
+          <NavList items={TAB_ITEMS} variant="tab" label="Navegación principal" />
         </div>
+
         <ServiceWorkerRegister />
         <SubmitFeedback />
       </body>

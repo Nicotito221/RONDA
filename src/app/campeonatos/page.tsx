@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { requestDb } from "@/lib/server/session";
 import { formatInZone } from "@/lib/time";
 import { T_STATUS, type TournamentCard } from "@/lib/tournament-ui";
@@ -30,8 +31,14 @@ export default async function Campeonatos({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <h1>Campeonatos</h1>
-      <p className="muted">Eliminación directa de 8 o 16, por nivel. Mirá cupos, fechas y reglas antes de pagar.</p>
+      <header className="page-head">
+        <div>
+          <p className="kicker"><span className="dot" />Torneos</p>
+          <h1>Campeonatos</h1>
+          <p className="lead">Eliminación directa de 8 o 16, por nivel. Mirá cupos, fechas y reglas antes de pagar.</p>
+        </div>
+      </header>
+      <div className="filter-bar">
 
       <nav className="tabs" aria-label="Filtrar por estado">
         {FILTERS.map(([v, l]) => (
@@ -44,32 +51,41 @@ export default async function Campeonatos({ searchParams }: { searchParams: Prom
           <Link href={qs("nivel", "mio")} aria-current={sp.nivel === "mio" ? "page" : undefined}>Mi nivel ({me.level})</Link>
         </nav>
       )}
+      </div>
 
       {list.length === 0 ? (
-        <div className="card">
-          <h2>No hay campeonatos con esos filtros</h2>
-          <p className="muted">Cuando se publiquen, vas a verlos acá. No vendemos acceso a eventos que todavía no existen.</p>
+        <div className="card empty-state">
+          <span className="ico"><Icon name="trophy" /></span>
+          <div>
+            <h2>No hay campeonatos con esos filtros</h2>
+            <p className="muted">Cuando se publiquen, vas a verlos acá. No vendemos acceso a eventos que todavía no existen.</p>
+            <Link className="btn secondary sm" href="/campeonatos">Ver todos</Link>
+          </div>
         </div>
       ) : (
-        <div className="grid two">
+        <div className="card-grid stagger">
           {list.map((t) => {
             const st = T_STATUS[t.status] ?? { text: t.status, tone: "" };
             const pct = Math.min(100, Math.round((t.seats_taken / t.size) * 100));
+            const full = t.seats_taken >= t.size;
             return (
-              <article key={t.slug} className="card">
-                <div className="row" style={{ justifyContent: "space-between" }}>
+              <article key={t.slug} className="card t-card">
+                <div className="row">
                   <span className={`pill ${st.tone}`}>{st.text}</span>
+                  {t.my_status && <span className="pill lime">{t.my_status === "confirmada" ? "Estás inscripto" : "Estás en lista de espera"}</span>}
                   {t.is_test_data && <span className="pill warn">prueba</span>}
                 </div>
-                <h2 style={{ marginTop: "0.75rem" }}><Link href={`/campeonatos/${t.slug}`} style={{ color: "inherit" }}>{t.name}</Link></h2>
-                <p className="small muted">
+                <h3><Link href={`/campeonatos/${t.slug}`}>{t.name}</Link></h3>
+                <p className="small muted" style={{ margin: 0 }}>
                   Niveles {t.level_min}{t.level_max !== t.level_min ? `–${t.level_max}` : ""} · llave de {t.size} · {t.organizer_name}
                 </p>
-                <p className="small">Empieza {formatInZone(t.starts_at, tz)}</p>
+                <p className="small" style={{ margin: "0.35rem 0 0" }}>Empieza {formatInZone(t.starts_at, tz)}</p>
+                <div className="plazas"><span>Plazas</span><strong>{t.seats_taken} de {t.size}{full ? " · completo" : ""}</strong></div>
                 <div className="seats" role="img" aria-label={`${t.seats_taken} de ${t.size} plazas ocupadas`}><span style={{ width: `${pct}%` }} /></div>
-                <p className="small muted">{t.seats_taken} de {t.size} plazas{t.seats_taken >= t.size ? " · completo" : ""}</p>
-                {t.my_status && <p><span className="pill lime">{t.my_status === "confirmada" ? "Estás inscripto" : "Estás en lista de espera"}</span></p>}
-                <Link className="btn secondary block" href={`/campeonatos/${t.slug}`}>Ver detalle</Link>
+                <div className="foot">
+                  <span>Eliminación directa</span>
+                  <Link className={`btn ${full || t.my_status ? "secondary" : ""}`} href={`/campeonatos/${t.slug}`}>Ver detalle</Link>
+                </div>
               </article>
             );
           })}

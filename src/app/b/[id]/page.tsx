@@ -1,6 +1,7 @@
 import { ReportForm } from "@/components/moderation/ReportForm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { loadEvent, loadLive, roomOpen, type EventView } from "./data";
@@ -187,6 +188,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
       {reporte === "enviado" && <div className="notice ok" role="status">Reporte enviado. Lo revisa el equipo de moderación.</div>}
       <div className="encounter">
       <div className="encounter-stage">
+      <ViewTransition name={`battle-${v.public_id}`} share="morph" default="none">
       <section className="poster" aria-labelledby="titulo">
         <div className="poster-tags">
           <span className="pill">Batalla {v.kind === "campeonato" ? "de campeonato" : "casual"}</span>
@@ -220,6 +222,7 @@ export default async function Encuentro({ params, searchParams }: { params: Prom
         )}
         {v.status === "cancelada" && v.cancelled_reason && <p className="small muted" style={{ textAlign: "center" }}>Motivo: {v.cancelled_reason}</p>}
       </section>
+      </ViewTransition>
       </div>
       <div className="encounter-body">
       {live?.result && <ResultBanner result={live.result} aliases={aliases} />}

@@ -80,9 +80,14 @@ export default async function Rivales({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <h1>Rivales</h1>
-      <p className="muted">Desafiá a alguien que conozcas, o dejá que RONDA te encuentre rival de tu nivel.</p>
-      <Link className="btn block" href="/buscar">Buscar rival por nivel</Link>
+      <header className="page-head">
+        <div>
+          <p className="kicker"><span className="dot" />Cara a cara</p>
+          <h1>Rivales</h1>
+          <p className="lead">Desafiá a alguien que conozcas, o dejá que RONDA te encuentre rival de tu nivel.</p>
+        </div>
+        <div className="actions"><Link className="btn lg" href="/buscar">Buscar rival por nivel</Link></div>
+      </header>
       {msg && <div className="notice error" role="alert">{msg}</div>}
       {sp.ok && <div className="notice ok" role="status">Desafío enviado. Tiene 24 horas para responder.</div>}
 

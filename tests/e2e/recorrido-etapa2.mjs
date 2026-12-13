@@ -17,7 +17,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch();
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: "America/Argentina/Buenos_Aires" };
 const ok = (name) => console.log(`✓ ${name}`);
-const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: "disabled", style: ".bottom-nav,.topbar{position:static!important}" }); } };
+const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: "disabled", style: ".tabbar,.appbar{position:static!important}" }); } };
 
 async function login(ctx, alias) {
   const page = await ctx.newPage();

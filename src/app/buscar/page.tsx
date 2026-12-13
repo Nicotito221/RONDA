@@ -1,5 +1,6 @@
 import { CommunitySlots } from "@/components/community/CommunitySlots";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/server/guards";
 import { requestDb } from "@/lib/server/session";
@@ -81,24 +82,39 @@ export default async function Buscar({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <p className="eyebrow"><Link href="/rivales">← Rivales</Link></p>
-      <h1>Buscar rival</h1>
+      <header className="page-head">
+        <div>
+          <p className="eyebrow"><Link href="/rivales">← Rivales</Link></p>
+          <h1>Buscar rival</h1>
+          <p className="lead">Te cruzamos con alguien de tu nivel. Vos elegís si es ya o en otro momento.</p>
+        </div>
+      </header>
       {msg && <div className="notice error" role="alert">{msg}</div>}
 
       {!active && (
-        <form action={start} className="card stack">
+        <form action={start} className="card stack search-form">
           <p className="muted" style={{ margin: 0 }}>
             RONDA elige al azar entre personas de <strong>tu nivel ({me.level}{me.provisional ? ", provisional" : ""})</strong> que
             buscan lo mismo que vos. La membresía no cambia a quién te toca.
           </p>
-          <fieldset className="stack">
+          <fieldset>
             <legend>¿Cuándo querés batallar?</legend>
-            <label className="check"><input type="radio" name="availability" value="ahora" defaultChecked /> Puedo competir ahora</label>
-            <label className="check"><input type="radio" name="availability" value="acordar_horario" /> Quiero acordar un horario</label>
+            <div className="choices">
+              <label className="choice">
+                <input type="radio" name="availability" value="ahora" defaultChecked />
+                <span className="choice-ico"><Icon name="live" /></span>
+                <span><strong>Puedo competir ahora</strong><span className="small muted">Sala en vivo apenas los dos acepten.</span></span>
+              </label>
+              <label className="choice">
+                <input type="radio" name="availability" value="acordar_horario" />
+                <span className="choice-ico"><Icon name="calendar" /></span>
+                <span><strong>Quiero acordar un horario</strong><span className="small muted">Proponen horarios y queda en la agenda.</span></span>
+              </label>
+            </div>
           </fieldset>
           <label className="check"><input type="checkbox" name="wider" value="1" /> Acepto rivales de un nivel más o menos</label>
           <p className="small muted" style={{ margin: 0 }}>Modalidad casual: el público elige su favorito y no cambia tu clasificación.</p>
-          <button className="btn block" type="submit">Buscar rival</button>
+          <button className="btn block lg" type="submit">Buscar rival</button>
           <CommunitySlots db={db} timeZone={me.time_zone} compact />
         </form>
       )}
