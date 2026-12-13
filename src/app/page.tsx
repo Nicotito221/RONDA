@@ -170,12 +170,12 @@ export default async function Home() {
           {feed.upcoming.length === 0 ? (
             <div className="empty-state">
               <span className="ico"><Icon name="calendar" /></span>
-              <p>No hay batallas públicas programadas. Las que se acuerden van a aparecer acá.</p>
+              <div><p style={{ margin: 0 }}>No hay batallas públicas programadas. Las que se acuerden van a aparecer acá.</p><Link className="btn secondary sm" href={profile ? "/rivales" : "/ingresar"}>{profile ? "Desafiar a alguien" : "Ingresar"}</Link></div>
             </div>
           ) : rest.length === 0 ? (
             <div className="empty-state">
               <span className="ico"><Icon name="calendar" /></span>
-              <p>La única batalla programada es la destacada de arriba. Las próximas que se acuerden van a aparecer acá.</p>
+              <div><p style={{ margin: 0 }}>La única batalla programada es la destacada de arriba. Las próximas que se acuerden van a aparecer acá.</p><Link className="btn secondary sm" href={profile ? "/rivales" : "/ingresar"}>{profile ? "Desafiar a alguien" : "Ingresar"}</Link></div>
             </div>
           ) : (
             <div className="card-grid">

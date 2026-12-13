@@ -123,7 +123,7 @@ export default async function Agenda() {
       <section className="card" aria-labelledby="torneos">
         <h2 id="torneos">Mis campeonatos</h2>
         {regs.length === 0 ? (
-          <p className="muted">No estás inscripto en ningún campeonato. <Link href="/campeonatos">Ver campeonatos</Link>.</p>
+          <div className="empty-state"><span className="ico"><Icon name="trophy" /></span><div><p style={{ margin: 0 }}>No estás inscripto en ningún campeonato.</p><Link className="btn secondary sm" href="/campeonatos">Ver campeonatos</Link></div></div>
         ) : (
           <ul className="list-plain">
             {regs.map((r) => (

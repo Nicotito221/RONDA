@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/server/guards";
 import { requestDb } from "@/lib/server/session";
@@ -160,7 +161,7 @@ export default async function Rivales({ searchParams }: { searchParams: Promise<
       <section className="o-3" aria-labelledby="resultados">
         <h2 id="resultados" className="sr-only">Resultados</h2>
         {artists.length === 0 ? (
-          <div className="card"><p className="muted">No encontramos artistas con esos filtros.</p></div>
+          <div className="card empty-state"><span className="ico"><Icon name="search" /></span><div><p style={{ margin: 0 }}>No encontramos artistas con esos filtros.</p><Link className="btn secondary sm" href="/rivales">Ver todos</Link></div></div>
         ) : (
           <ul className="list-plain card">
             {artists.map((a) => (

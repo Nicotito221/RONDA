@@ -98,8 +98,8 @@ body {
 
 a { color: var(--lime); text-decoration: none; }
 /* Enlaces dentro del texto: filete tenue y una línea que se dibuja al pasar (motion.md, Link) */
-:is(p, li, td, .notice, .small) > a:not(.btn):not(.card):not(.link-row) { text-decoration: underline; text-decoration-color: rgba(198, 244, 50, 0.35); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color var(--m-out) ease; }
-:is(p, li, td, .notice, .small) > a:not(.btn):not(.card):not(.link-row):hover { text-decoration-color: currentColor; transition-duration: var(--m-in); }
+:is(p, li, td, .notice, .small, .eyebrow) > a:not([class]) { text-decoration: underline; text-decoration-color: rgba(198, 244, 50, 0.35); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color var(--m-out) ease; }
+:is(p, li, td, .notice, .small, .eyebrow) > a:not([class]):hover { text-decoration-color: currentColor; transition-duration: var(--m-in); }
 .artist a { color: var(--text); text-decoration: none !important; }
 .artist a:hover { color: var(--lime); }
 p { margin: 0 0 var(--sp-3); }
@@ -377,7 +377,7 @@ form[role="search"] .grid.two { grid-template-columns: 1fr 1fr; }
 .rank-row + .rank-row { border-top: 1px solid var(--hair); }
 .rank-row:hover { background: rgba(255, 255, 255, 0.035); text-decoration: none; }
 .rank-row .pos { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; color: var(--text-3); text-align: center; }
-.rank-row:nth-child(-n+3) .pos { color: var(--lime); }
+li:nth-child(-n+3) > .rank-row .pos { color: var(--lime-ink); background: var(--lime); }
 .rank-row > :last-child { font-family: var(--font-mono); font-weight: 600; }
 
 .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
@@ -784,3 +784,77 @@ details[open] > :not(summary) { animation: rise-in 200ms var(--ease) both; }
 /* Un solo botón lleno por vista (system.md): en listas, la acción de cada fila es tonal */
 .artist .btn:not(.secondary):not(.danger) { background: var(--tonal); color: var(--text); }
 .artist .btn:not(.secondary):not(.danger):hover { background: var(--lime); color: var(--lime-ink); }
+
+/* ═════════ 21. Pulido (pasada 2 sobre «Pista») ═════════
+ * ui-ux-pro-max: weight-hierarchy (títulos 600, rótulos 500, texto 400), visual-hierarchy por tamaño y
+ * espacio, empty-states con acción, press feedback, exit-faster-than-enter, hierarchy-motion.
+ * taste-skill: espacios de la escala, una receta de tarjeta, hover 2 px, nada se mueve con el scroll. */
+
+/* Jerarquía: títulos de tarjeta y sección en 600, con aire debajo */
+.card > h2, .tile-card > header h2, .section-head h2, details.card > summary { font-weight: 600; letter-spacing: -0.015em; }
+.card > h2:first-child, .card > h2:first-of-type, .tile-card > header h2 { font-size: 20px; margin-bottom: var(--sp-4); }
+.tile-card > header { margin-bottom: var(--sp-5); }
+.card > h2 + p.muted, .card > h2 + .muted { margin-top: calc(var(--sp-2) * -1); }
+strong, b { font-weight: 600; }
+
+/* Espaciado: más aire entre bloques en escritorio */
+@media (min-width: 900px) {
+  .card { padding: 28px; margin-bottom: var(--sp-5); }
+  .tile-card { padding: 28px; }
+  .detail { gap: var(--sp-5) !important; }
+  .page-head { margin-bottom: var(--sp-7); }
+}
+
+/* Filas con enlace: el fondo sube un tono al pasar, el chevrón avanza 3 px; al tocar se hunde apenas */
+.list-plain > li > .link-row { margin: calc(var(--sp-2) * -1) calc(var(--sp-3) * -1); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); transition: background-color var(--m-out) ease, transform var(--m-press) var(--ease); }
+.list-plain > li > .link-row:hover { background: var(--tonal); transition-duration: var(--m-in); }
+.link-row:active, .rank-row:active, a.card:active, .battle-card:active, .t-card:active, .feature-battle:active, .user-btn:active { transform: scale(0.99); transition-duration: var(--m-press); }
+.link-row .body strong { font-weight: 600; }
+.link-row .chev { width: 20px; height: 20px; }
+
+/* Ranking: podio para los tres primeros y la puntuación en mono */
+.rank-row { grid-template-columns: 40px 1fr auto; gap: var(--sp-4); padding: var(--sp-3); margin: 0 calc(var(--sp-3) * -1); border-radius: var(--r-md); }
+.rank-row:hover { background: var(--tonal); }
+.rank-row .pos { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-family: var(--font-mono); font-weight: 500; font-size: 14px; color: var(--text-2); background: var(--s2); }
+.rank-row .who strong { display: block; color: var(--text); font-weight: 600; }
+.rank-row .who .small { display: block; margin-top: 2px; }
+.rank-row > :last-child { font-family: var(--font-mono); font-weight: 500; font-size: 16px; color: var(--text); }
+.list-plain > li:has(> .rank-row) { padding: 2px 0; }
+.list-plain > li:has(> .rank-row) + li { border-top: 0; }
+
+/* Estados vacíos: ícono en bloque tonal, una frase y una acción (empty-states) */
+.empty-state { align-items: center; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-md); background: var(--s2); }
+.empty-state .ico { width: 48px; height: 48px; border-radius: var(--r-md); border: 0; color: var(--lime); background: var(--lime-a); }
+.empty-state p { color: var(--text-2); max-width: 56ch; }
+.empty-state .btn { margin-top: var(--sp-3); }
+.card.empty-state { background: var(--s1); }
+
+/* Cifras del día: número grande, rótulo arriba, punto en vivo cuando hay batallas */
+.stats > div { display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; padding: var(--sp-4); }
+.stats dd { font-size: 44px; }
+.stats .on dt::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--pink); vertical-align: 0.1em; animation: live 2.4s ease-out infinite; }
+
+/* Inicio: los avisos del héroe pasan a ser filas livianas, no cajas apiladas */
+.hero-copy .notice { display: block; padding: 10px var(--sp-4); margin-top: var(--sp-3); border-radius: var(--r-md); font-size: 15px; }
+.hero-copy .notice + .notice { margin-top: var(--sp-2); }
+
+/* Batalla destacada: el título del bloque crece y el pie respira */
+.fb-meta { padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--hair); }
+
+/* Campos: más altos y con el foco de la acción */
+select, input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="datetime-local"], input[type="date"], input[type="number"], input[type="url"], textarea { border-radius: var(--r-md); background-color: var(--s2); border-color: var(--hair); }
+select:focus-visible, input:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px var(--lime-a); background-color: var(--s2); }
+label { font-weight: 500; font-size: 14px; color: var(--text-2); }
+
+/* Tablas: rótulos en 13 px sin mono, filas con más aire */
+th { font-family: var(--font-body); font-size: 13px; letter-spacing: 0; }
+th, td { padding: var(--sp-3) var(--sp-2); }
+
+/* Pestañas: el color cambia suave y la barra lima aparece desde el centro */
+.tabs a[aria-current="page"]::after { animation: tab-in var(--m-slide) var(--ease) both; }
+@keyframes tab-in { from { transform: scaleX(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Entre pantallas: ir hacia adentro sube desde abajo, volver baja (hierarchy-motion); salida 60 % de la entrada */
+::view-transition-new(.page) { animation: 240ms var(--ease-enter) 40ms both vt-in-up; }
+::view-transition-old(.page) { animation: 140ms ease-in both vt-out; }
+@keyframes vt-in-up { from { opacity: 0; transform: translateY(8px); } }

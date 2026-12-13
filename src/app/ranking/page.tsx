@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { requestDb } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -31,15 +32,15 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
       <div className="detail">
       <div className="detail-main">
       <section className="card o-1">
-        {rows.length === 0 ? <p className="muted">No hay artistas en este nivel todavía.</p> : (
+        {rows.length === 0 ? <div className="empty-state"><span className="ico"><Icon name="search" /></span><div><p style={{ margin: 0 }}>No hay artistas en este nivel todavía.</p><Link className="btn secondary sm" href="/ranking">Ver todos los niveles</Link></div></div> : (
           <ol className="list-plain">
             {rows.map((r, i) => (
               <li key={r.alias}>
                 <Link className="rank-row" href={`/artistas/${encodeURIComponent(r.alias)}`}>
                   <span className="pos">{i + 1}</span>
-                  <span>
+                  <span className="who">
                     <strong>{r.alias}</strong>
-                    <span className="small muted"> · {r.country} · nivel {r.level}{r.provisional ? " provisional" : ""}{r.is_test_data ? " · prueba" : ""}</span>
+                    <span className="small muted">{r.country} · nivel {r.level}{r.provisional ? " provisional" : ""}{r.is_test_data ? " · prueba" : ""}</span>
                   </span>
                   <strong className="tabular">{r.rating}</strong>
                 </Link>
