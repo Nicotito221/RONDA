@@ -59,3 +59,15 @@ programada azul, abierto lima. Avatares oscuros con anillo del color de su esqui
 - «En vivo» late; las barras de cupo se llenan; botones y tarjetas responden al tocar o pasar el mouse.
 - La barra superior se vuelve sólida al hacer scroll (scroll-driven animations).
 - Todo se desactiva con `prefers-reduced-motion`.
+
+## Rediseño 13-dic (ui-ux-pro-max + taste-skill)
+
+Dirección elegida con ui-ux-pro-max para una app de entretenimiento en vivo: modo oscuro con bloques vibrantes, siempre con la paleta original (su paleta y fuentes sugeridas se descartaron).
+
+- Fondo aurora fijo (`body::before`, lima arriba a la izquierda, rosa a la derecha, azul abajo) y una retícula muy tenue arriba. No se mueve.
+- Titular de cada pantalla con barra lima debajo. «Ver todos» y similares con flecha que avanza al pasar el mouse.
+- Tarjeta de batalla como bloque: borde rosa a la izquierda, azul a la derecha, nombres grandes y «vs» en círculo lima. Campeonatos con franja lima arriba.
+- Carga: esqueletos (`PageSkeleton`) en Rivales, Agenda, Ranking, Cuenta y Buscar. No van en pantallas que usan `notFound()`, porque con esqueleto la respuesta sale antes y el 404 llegaría como 200.
+- Envío de formularios: el botón que envía muestra un indicador (`aria-busy`) hasta que la pantalla cambia (`SubmitFeedback`).
+- Contraste: el texto de ejemplo en campos pasó a `#8b8690` (4,5:1 sobre `--panel-2`).
+- Movimiento: tokens `--dur-in` 220 ms, `--dur-out` 140 ms, `--dur-press` 90 ms; cascada de 45 ms entre bloques.

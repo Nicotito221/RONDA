@@ -112,7 +112,10 @@ export default async function Home() {
         {feed.live.length === 0 ? (
           <div className="card empty-state">
             <span className="ico"><Icon name="live" /></span>
-            <p>No hay batallas en vivo ahora. RONDA nunca muestra batallas ni espectadores de relleno.</p>
+            <div>
+              <p>No hay batallas en vivo ahora. RONDA nunca muestra batallas ni espectadores de relleno.</p>
+              {profile && <Link className="btn secondary" href="/buscar">Batallar ahora</Link>}
+            </div>
           </div>
         ) : (
           feed.live.map((c) => (

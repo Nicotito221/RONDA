@@ -29,6 +29,8 @@ async function login(alias) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/ingresar`);
   await page.getByRole("button", { name: new RegExp(alias) }).click();
+  // El ingreso es una acción del servidor que redirige: se espera la navegación, no solo la red quieta.
+  await page.waitForURL((u) => !u.pathname.startsWith("/ingresar"), { timeout: 15000 });
   await page.waitForLoadState("networkidle");
   return page;
 }

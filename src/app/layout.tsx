@@ -4,6 +4,7 @@ import "./globals.css";
 import { Big_Shoulders, Instrument_Sans } from "next/font/google";
 import { BottomNav } from "@/components/BottomNav";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { SubmitFeedback } from "@/components/SubmitFeedback";
 
 const display = Big_Shoulders({ subsets: ["latin"], variable: "--ff-display", display: "swap", axes: ["opsz"] });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--ff-body", display: "swap", axes: ["wdth"] });
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="contenido"><ViewTransition default="page">{children}</ViewTransition></main>
         </div>
         <ServiceWorkerRegister />
+        <SubmitFeedback />
       </body>
     </html>
   );
